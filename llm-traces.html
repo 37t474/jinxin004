@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LLM 实践操作痕迹 | 金鑫 24001010530</title>
+  <!--
+    功能名称：LLM 实践操作痕迹展示页
+    功能简介：把 Web 课程项目（Node.js + Express + MySQL，端口 8530）中的 LLM 实践痕迹单独提取展示：
+              平台切换 AI 客服 / 知识库 RAG / 图像识别 / 语音识别，含接口一览、操作截图与实践记录摘要。
+    作者：金鑫
+    建立时间：2026-11-23
+    使用模型：GLM-5.3-Flash
+  -->
+  <style>
+    :root {
+      --jx530-bg-1: #f5f8ff;
+      --jx530-bg-2: #eef3fb;
+      --jx530-blue-1: #4f7cff;
+      --jx530-blue-2: #2b5ce6;
+      --jx530-blue-3: #1e3f9e;
+      --jx530-ink: #22304d;
+      --jx530-muted: #64748f;
+      --jx530-card: rgba(255, 255, 255, 0.85);
+      --jx530-line: rgba(43, 92, 230, 0.16);
+      --jx530-shadow: 0 16px 34px rgba(43, 92, 230, 0.10);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "Segoe UI", sans-serif;
+      color: var(--jx530-ink);
+      background:
+        radial-gradient(circle at top right, rgba(79, 124, 255, 0.12), transparent 32%),
+        radial-gradient(circle at bottom left, rgba(79, 124, 255, 0.10), transparent 30%),
+        linear-gradient(135deg, var(--jx530-bg-1), var(--jx530-bg-2));
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .jx530-page {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+
+    .jx530-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid var(--jx530-line);
+      color: var(--jx530-blue-2);
+      font-weight: 700;
+      transition: background 0.2s ease;
+    }
+
+    .jx530-back:hover { background: rgba(79, 124, 255, 0.10); }
+
+    .jx530-hero {
+      margin-top: 22px;
+      padding: 34px 30px;
+      background: var(--jx530-card);
+      border: 1px solid var(--jx530-line);
+      border-radius: 24px;
+      box-shadow: var(--jx530-shadow);
+    }
+
+    .jx530-hero h1 {
+      margin: 10px 0 12px;
+      font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+    }
+
+    .jx530-hero h1 span { color: var(--jx530-blue-2); }
+
+    .jx530-hero p {
+      margin: 0;
+      line-height: 1.9;
+      color: var(--jx530-muted);
+    }
+
+    .jx530-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .jx530-chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--jx530-blue-2);
+      background: rgba(79, 124, 255, 0.10);
+      border: 1px solid var(--jx530-line);
+    }
+
+    .jx530-chip code {
+      font-family: Consolas, monospace;
+      color: var(--jx530-blue-3);
+    }
+
+    .jx530-section-title {
+      margin: 34px 0 16px;
+      font-size: 1.45rem;
+      color: var(--jx530-blue-3);
+    }
+
+    /* 能力卡片 */
+    .jx530-ability-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+    }
+
+    .jx530-ability {
+      padding: 20px;
+      background: var(--jx530-card);
+      border: 1px solid var(--jx530-line);
+      border-radius: 18px;
+      box-shadow: var(--jx530-shadow);
+    }
+
+    .jx530-ability h3 {
+      margin: 0 0 10px;
+      font-size: 1.08rem;
+      color: var(--jx530-blue-2);
+    }
+
+    .jx530-ability p {
+      margin: 0 0 10px;
+      line-height: 1.8;
+      color: var(--jx530-muted);
+      font-size: 0.94rem;
+    }
+
+    .jx530-ability .jx530-api {
+      font-family: Consolas, monospace;
+      font-size: 0.8rem;
+      color: var(--jx530-blue-3);
+      background: rgba(79, 124, 255, 0.08);
+      border-radius: 8px;
+      padding: 6px 10px;
+      display: inline-block;
+    }
+
+    /* 截图展区 */
+    .jx530-shot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+    }
+
+    .jx530-shot {
+      background: var(--jx530-card);
+      border: 1px solid var(--jx530-line);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--jx530-shadow);
+      cursor: zoom-in;
+      transition: transform 0.2s ease;
+    }
+
+    .jx530-shot:hover { transform: translateY(-3px); }
+
+    .jx530-shot img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      object-position: top;
+      display: block;
+      border-bottom: 1px solid var(--jx530-line);
+    }
+
+    .jx530-shot figcaption {
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: var(--jx530-muted);
+    }
+
+    .jx530-shot figcaption strong {
+      display: block;
+      color: var(--jx530-blue-2);
+      margin-bottom: 4px;
+    }
+
+    /* 记录时间线 */
+    .jx530-log-list {
+      display: grid;
+      gap: 12px;
+      padding-left: 0;
+      list-style: none;
+      margin: 0;
+    }
+
+    .jx530-log-list li {
+      padding: 14px 16px;
+      background: var(--jx530-card);
+      border: 1px solid var(--jx530-line);
+      border-left: 4px solid var(--jx530-blue-1);
+      border-radius: 12px;
+      line-height: 1.8;
+      font-size: 0.95rem;
+    }
+
+    .jx530-log-list li b { color: var(--jx530-blue-2); }
+
+    .jx530-note {
+      margin-top: 10px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(79, 124, 255, 0.08);
+      border: 1px dashed var(--jx530-line);
+      color: var(--jx530-muted);
+      line-height: 1.8;
+      font-size: 0.92rem;
+    }
+
+    /* 放大灯箱 */
+    .jx530-lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(15, 24, 46, 0.86);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 14px;
+      padding: 20px;
+    }
+
+    .jx530-lightbox.jx530-open { display: flex; }
+
+    .jx530-lightbox img {
+      max-width: 94vw;
+      max-height: 82vh;
+      border-radius: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .jx530-lightbox p {
+      margin: 0;
+      color: #dfe7ff;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="jx530-page">
+    <a class="jx530-back" href="./index.html">⬅ 返回课堂目录 index.html</a>
+
+    <div class="jx530-hero">
+      <h1>LLM <span>实践操作痕迹</span></h1>
+      <p>
+        以下内容从本人的 Web 课程项目（Node.js + Express + MySQL 全栈服务）中单独提取，
+        完整项目在本地以 8530 端口运行，本页面只保留实践操作痕迹：四项 LLM 能力、调用接口、操作截图与实践记录。
+        姓名：金鑫 · 学号：24001010530
+      </p>
+      <div class="jx530-chip-row">
+        <span class="jx530-chip">技术栈：Node.js + Express + MySQL</span>
+        <span class="jx530-chip">大模型平台：硅基流动 / 七牛（OpenAI 兼容协议）</span>
+        <span class="jx530-chip">模型：DeepSeek-V4-Flash · qiniu/conatus-free · Qwen/Qwen3-VL-8B-Instruct · SenseVoice</span>
+        <span class="jx530-chip"><code>GET /api/jx530_llm_logs</code> 操作痕迹实时入库 MySQL</span>
+      </div>
+    </div>
+
+    <h2 class="jx530-section-title">① 四项 LLM 实践能力</h2>
+    <div class="jx530-ability-grid">
+      <div class="jx530-ability">
+        <h3>平台切换 AI 客服</h3>
+        <p>
+          下拉框在「硅基流动 / 七牛」间热切换，切换后照常对话；Key 只存放在后端 .env，
+          前端零硬编码；system 提示词设定「金鑫食府客服小金」人设，越界问题礼貌拒答并引导留言。
+        </p>
+        <span class="jx530-api">POST /api/jx530_ai_chat</span>
+      </div>
+      <div class="jx530-ability">
+        <h3>知识库（RAG）</h3>
+        <p>
+          上传 / Ctrl+V 粘贴 txt.md 文件，分块后用 bge-large-zh 向量化存入 MySQL；
+          提问时余弦相似度检索 Top3 片段交给大模型回答，回答附带命中片段与相似度。
+        </p>
+        <span class="jx530-api">POST /api/jx530_kb_upload · /api/jx530_kb_query</span>
+      </div>
+      <div class="jx530-ability">
+        <h3>图像识别</h3>
+        <p>
+          上传本地图片或直接粘贴截图，Qwen3-VL 视觉模型识别图片内容，可自定义识别要求；
+          实测识别工作台上的汽车模型照片并输出结构化描述。
+        </p>
+        <span class="jx530-api">POST /api/jx530_vision</span>
+      </div>
+      <div class="jx530-ability">
+        <h3>语音识别</h3>
+        <p>
+          支持麦克风直录（MediaRecorder 录音，前端编码 16bit PCM WAV）与文件上传两种方式，
+          SenseVoice 模型转文字，实测「你好」语音识别成功。
+        </p>
+        <span class="jx530-api">POST /api/jx530_asr</span>
+      </div>
+    </div>
+
+    <h2 class="jx530-section-title">② 实践操作截图（点击放大）</h2>
+    <div class="jx530-shot-grid">
+      <figure class="jx530-shot" onclick="jx530_openLightbox(this)">
+        <img src="./img/jx530_llm_practice_4.png" alt="平台切换 AI 客服" />
+        <figcaption><strong>① 平台切换 AI 客服</strong>下拉框选择「七牛 qiniu/conatus-free」，客服小金就绪，切换平台后照常对话。</figcaption>
+      </figure>
+      <figure class="jx530-shot" onclick="jx530_openLightbox(this)">
+        <img src="./img/jx530_llm_practice_1.png" alt="知识库 RAG 问答" />
+        <figcaption><strong>② 知识库</strong>上传 jx_kb_demo_530.txt 入库，提问「你们几点营业」得到 RAG 回答并列出命中片段相似度。</figcaption>
+      </figure>
+      <figure class="jx530-shot" onclick="jx530_openLightbox(this)">
+        <img src="./img/jx530_llm_practice_2.png" alt="图像识别" />
+        <figcaption><strong>③ 图像识别</strong>上传工作台汽车模型照片，Qwen 视觉模型输出详细中文描述。</figcaption>
+      </figure>
+      <figure class="jx530-shot" onclick="jx530_openLightbox(this)">
+        <img src="./img/jx530_llm_practice_3.png" alt="语音识别与操作痕迹" />
+        <figcaption><strong>④ 语音识别 + 操作痕迹</strong>麦克风直录「你好」转文字成功；下方 MySQL 实时记录每次调用的类型、平台、模型与结果。</figcaption>
+      </figure>
+    </div>
+
+    <h2 class="jx530-section-title">③ 实践记录摘要</h2>
+    <ul class="jx530-log-list">
+      <li><b>验收清单 6 项全部通过：</b>Key 仅存于后端 .env（前端/文档/截图零泄露）；curl 返回中文回答；提问时有「思考中，请稍候…」等待提示；多轮追问「我刚才问了什么」能准确复述；换平台不改业务代码照常可用；Key 改错一位返回友好 401 提示而非白屏。</li>
+      <li><b>Key 安全三处隐患自查：</b>① 前端硬编码 Key（网络面板可见，必须后端转发）；② 文档/聊天记录明文写完整 Key（本记录只留截断脱敏）；③ 截图不打码或 .env 误提交 git。</li>
+      <li><b>中华美食在线客服：</b>system 提示词限定只答营业时间（11:00-22:00）、招牌菜（4 道）、配送范围（3 档），5 个测试问题 3 答 2 拒全部符合预期。</li>
+      <li><b>多平台热切换答辩要点：</b>主流大模型平台均遵循 OpenAI 兼容协议（请求地址、请求体、返回结构一致），所以换平台只需改 baseURL / model / apiKey 三个配置值，业务代码一行不动。</li>
+      <li><b>交互持续增强：</b>语音识别新增麦克风直录；知识库与图像识别支持 Ctrl+V 直接粘贴文件/截图；全部接口路径带学号后三位 jx530_*，页面接口信息栏统一展示完整 URL 与「学号后三位：530」标签。</li>
+    </ul>
+
+    <div class="jx530-note">
+      说明：完整项目（前端 6 页面 + 后端 RESTful/MVC + MySQL）在本地 8530 端口运行；
+      本页为课程目录中的 LLM 实践操作痕迹展示，全部接口调用记录可通过 <code>GET /api/jx530_llm_logs</code> 在项目中实时查看。
+    </div>
+  </div>
+
+  <div class="jx530-lightbox" onclick="jx530_closeLightbox(event)">
+    <img id="jx530_lightbox_img" src="" alt="放大截图" />
+    <p>点击任意位置关闭</p>
+  </div>
+
+  <script>
+    /**
+     * 脚本：LLM 实践操作痕迹页交互
+     * 作者：金鑫 | 学号：24001010530
+     * 建立时间：2026-11-23 | 使用模型：GLM-5.3-Flash
+     * 功能简介：截图点击放大（灯箱）与关闭
+     */
+
+    // 功能名称：jx530_openLightbox —— 打开灯箱，把当前截图与说明放大展示
+    function jx530_openLightbox(figureEl) {
+      var jx530_img = figureEl.querySelector('img');
+      var jx530_box = document.getElementById('jx530_lightbox_img');
+      jx530_box.src = jx530_img.src;
+      jx530_box.alt = jx530_img.alt;
+      document.querySelector('.jx530-lightbox').classList.add('jx530-open');
+    }
+
+    // 功能名称：jx530_closeLightbox —— 点击灯箱任意位置关闭放大视图
+    function jx530_closeLightbox(event) {
+      event.currentTarget.classList.remove('jx530-open');
+    }
+  </script>
+</body>
+</html>

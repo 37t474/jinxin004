@@ -635,3 +635,14 @@ touch-action:pan-y、0.3s 过渡、300ms 冷却）；
 ```
 
 - **执行内容**：提交并推送 index.html 新增的“Web 课程项目 · 金鑫的项目集（localhost:8530）”目录条目。
+
+## 2026-11-23 13:05:00
+
+- **模型**：GLM-5.3-Flash
+- **提示词**：
+
+```text
+能不能把http://localhost:8530/里的 LLM 实践操作痕迹单独拎出来，然后不使用http://localhost:8530/，只保留 LLM 实践操作痕迹在index上，然后上传到Git
+```
+
+- **执行内容**：从 D:\jx_project 提取 LLM 实践痕迹——拷贝 4 张实践截图到 img/（jx530_llm_practice_1~4.png），新建 llm-traces.html（四项能力卡片+截图灯箱+实践记录摘要+接口一览，含文件头/函数注释与返回首页链接）；index.html 移除 localhost:8530 外链改为 llm-traces.html 入口；浏览器实测通过后提交推送。

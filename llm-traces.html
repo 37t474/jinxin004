@@ -260,7 +260,7 @@
       <h1>LLM <span>实践操作痕迹</span></h1>
       <p>
         以下内容从本人的 Web 课程项目（Node.js + Express + MySQL 全栈服务）中单独提取，
-        完整项目在本地以 8530 端口运行，本页面只保留实践操作痕迹：四项 LLM 能力、调用接口、操作截图与实践记录。
+        完整项目在本地以 8530 端口运行，本页面只保留实践操作痕迹：五项 LLM 能力（前四项来自 8530 全栈项目，第五项为纯前端创新 Demo）、调用接口、操作截图与实践记录。
         姓名：金鑫 · 学号：24001010530
       </p>
       <div class="jx530-chip-row">
@@ -271,7 +271,7 @@
       </div>
     </div>
 
-    <h2 class="jx530-section-title">① 四项 LLM 实践能力</h2>
+    <h2 class="jx530-section-title">① 五项 LLM 实践能力（第五项为创新 Demo）</h2>
     <div class="jx530-ability-grid">
       <div class="jx530-ability">
         <h3>平台切换 AI 客服</h3>
@@ -305,6 +305,15 @@
         </p>
         <span class="jx530-api">POST /api/jx530_asr</span>
       </div>
+      <div class="jx530-ability">
+        <h3>语音合成 TTS（创新 Demo ⭐）</h3>
+        <p>
+          <a href="./tts-theater.html" target="_blank" rel="noopener" style="color:#2b5ce6;font-weight:700;">→ 在线体验：AI 诗词朗读剧场</a><br />
+          基于浏览器原生 Web Speech API（speechSynthesis）的纯前端语音合成：选诗、选系统中文音色、
+          调语速音调，逐句朗读 + 字幕高亮，canvas 星空随朗读律动；零 API 密钥，GitHub Pages 任何人可玩。
+        </p>
+        <span class="jx530-api">speechSynthesis · SpeechSynthesisUtterance</span>
+      </div>
     </div>
 
     <h2 class="jx530-section-title">② 实践操作截图（点击放大）</h2>
@@ -334,6 +343,7 @@
       <li><b>中华美食在线客服：</b>system 提示词限定只答营业时间（11:00-22:00）、招牌菜（4 道）、配送范围（3 档），5 个测试问题 3 答 2 拒全部符合预期。</li>
       <li><b>多平台热切换答辩要点：</b>主流大模型平台均遵循 OpenAI 兼容协议（请求地址、请求体、返回结构一致），所以换平台只需改 baseURL / model / apiKey 三个配置值，业务代码一行不动。</li>
       <li><b>交互持续增强：</b>语音识别新增麦克风直录；知识库与图像识别支持 Ctrl+V 直接粘贴文件/截图；全部接口路径带学号后三位 jx530_*，页面接口信息栏统一展示完整 URL 与「学号后三位：530」标签。</li>
+      <li><b>第五项能力创新 Demo（语音合成 TTS）：</b>在四大平台能力之外，使用浏览器原生 Web Speech API 实现「AI 诗词朗读剧场」——speechSynthesis 逐句排队朗读（每句独立 SpeechSynthesisUtterance，onstart 高亮 / onend 标记完成）、getVoices 异步加载中文音色、pause/resume/cancel 状态机、canvas 星空随朗读律动；纯前端零密钥，弥补服务端 TTS 需要付费接口的局限。</li>
     </ul>
 
     <div class="jx530-note">

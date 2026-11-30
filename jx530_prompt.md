@@ -646,3 +646,14 @@ touch-action:pan-y、0.3s 过渡、300ms 冷却）；
 ```
 
 - **执行内容**：从 D:\jx_project 提取 LLM 实践痕迹——拷贝 4 张实践截图到 img/（jx530_llm_practice_1~4.png），新建 llm-traces.html（四项能力卡片+截图灯箱+实践记录摘要+接口一览，含文件头/函数注释与返回首页链接）；index.html 移除 localhost:8530 外链改为 llm-traces.html 入口；浏览器实测通过后提交推送。
+
+## 2026-11-30 12:20:00
+
+- **模型**：GLM-5.3-Flash
+- **提示词**：
+
+```text
+除了这四个实践能力之外，帮我使用一个新的实践能力，做出了一个创新网页Demo实战分享主题
+```
+
+- **执行内容**：新增第五项 LLM 实践能力「语音合成 TTS」——新建 tts-theater.html（AI 诗词朗读剧场：Web Speech API speechSynthesis 逐句朗读+字幕高亮+音色/语速/音调调节+canvas 星空律动，纯前端零密钥）；llm-traces.html 四项能力更新为五项并加入 TTS 卡片与在线体验链接；index.html 新增目录条目；浏览器实测（3 个中文音色真实发声、按钮状态机、切诗逻辑）通过后提交推送。

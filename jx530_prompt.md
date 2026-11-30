@@ -657,3 +657,14 @@ touch-action:pan-y、0.3s 过渡、300ms 冷却）；
 ```
 
 - **执行内容**：新增第五项 LLM 实践能力「语音合成 TTS」——新建 tts-theater.html（AI 诗词朗读剧场：Web Speech API speechSynthesis 逐句朗读+字幕高亮+音色/语速/音调调节+canvas 星空律动，纯前端零密钥）；llm-traces.html 四项能力更新为五项并加入 TTS 卡片与在线体验链接；index.html 新增目录条目；浏览器实测（3 个中文音色真实发声、按钮状态机、切诗逻辑）通过后提交推送。
+
+## 2026-11-30 14:35:00
+
+- **模型**：GLM-5.3-Flash
+- **提示词**：
+
+```text
+除了这四个实践能力之外，帮我使用一个新的实践能力，做出了一个创新网页Demo实战分享主题，要求有创意有实际用处
+```
+
+- **执行内容**：选定新能力「文生图」，在 jx_project 落地「校园活动海报工坊」（poster_lab.html + /api/jx530_txt2img 两步链路：提示词智能扩写 → Kolors 文生图，Canvas 合成活动文案可下载 PNG，超时保护），实测通过；本站 llm-traces.html 更新为五项能力并新增第⑤张实践截图（img/jx530_llm_practice_5.png）。

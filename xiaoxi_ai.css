@@ -1,0 +1,230 @@
+/**
+ * 样式：闲鱼消息页 · AI 卖家小助手（聊天详情视图）
+ * 作者：金鑫 | 学号：24001010530
+ * 建立时间：2026-12-03 | 使用模型：GLM-5.3-Flash
+ * 说明：聊天详情/气泡/AI 建议卡片样式，类名延续本页 jx530- 前缀
+ */
+
+/* ===== 聊天详情视图（覆盖消息列表） ===== */
+.jx530-page { position: relative; }   /* 聊天视图 absolute 定位的基准 */
+
+.jx530-chat {
+  position: absolute;
+  inset: 0;
+  padding-bottom: 60px;               /* 给固定底部导航（60px）留出空间 */
+  display: none;
+  flex-direction: column;
+  background: #f5f6f8;
+  z-index: 5;
+}
+
+.jx530-page.jx530-chat-open .jx530-chat { display: flex; }
+.jx530-page.jx530-chat-open .jx530-msglist { display: none; }
+
+.jx530-chat-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #ffd54d;
+  padding: 10px 14px;
+}
+
+.jx530-chat-back {
+  border: none;
+  background: none;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 2px 6px;
+  color: #4a3800;
+}
+
+.jx530-chat-title { flex: 1; min-width: 0; }
+.jx530-chat-title h2 { margin: 0; font-size: 16px; color: #3a2d00; }
+.jx530-chat-title p { margin: 2px 0 0; font-size: 11px; color: #8a6d00; }
+
+.jx530-ai-badge {
+  flex: none;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #5b8bff, #3b6ce6);
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+
+.jx530-ai-badge.jx530-offline { background: linear-gradient(135deg, #b0b6c0, #878e99); }
+
+/* ===== 商品卡片 ===== */
+.jx530-item-card {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 12px 4px;
+  padding: 10px 12px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.jx530-item-emoji { font-size: 28px; }
+
+.jx530-item-info { flex: 1; min-width: 0; }
+.jx530-item-info h3 { margin: 0; font-size: 14px; color: #222; }
+.jx530-item-info p { margin: 3px 0 0; font-size: 12px; color: #888; }
+.jx530-item-info .jx530-item-floor { color: #e0452c; }
+
+/* ===== 聊天气泡区 ===== */
+.jx530-bubbles {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.jx530-bubble {
+  max-width: 76%;
+  padding: 9px 12px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.55;
+  word-break: break-all;
+}
+
+.jx530-bubble-buyer {
+  align-self: flex-start;
+  background: #fff;
+  color: #222;
+  border: 1px solid #ececec;
+  border-top-left-radius: 4px;
+}
+
+.jx530-bubble-seller {
+  align-self: flex-end;
+  background: #ffe14d;
+  color: #3a2d00;
+  border-top-right-radius: 4px;
+}
+
+.jx530-bubble-time {
+  align-self: center;
+  font-size: 10px;
+  color: #aaa;
+}
+
+/* ===== AI 建议面板 ===== */
+.jx530-ai-panel {
+  flex: none;
+  display: none;
+  margin: 0 12px;
+  padding: 10px 12px;
+  background: linear-gradient(135deg, rgba(91,139,255,0.08), rgba(59,108,230,0.10));
+  border: 1px solid rgba(59,108,230,0.25);
+  border-radius: 14px;
+}
+
+.jx530-ai-panel.jx530-show { display: block; }
+
+.jx530-ai-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.jx530-ai-intent {
+  font-size: 12px;
+  font-weight: 700;
+  color: #3b6ce6;
+  background: rgba(59,108,230,0.14);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+.jx530-ai-conf { font-size: 11px; color: #7a86a0; }
+.jx530-ai-src { font-size: 10px; color: #9aa3b5; margin-left: auto; }
+.jx530-ai-tip { margin: 6px 0 0; font-size: 11px; color: #6b7890; line-height: 1.5; }
+
+.jx530-ai-options { display: grid; gap: 8px; margin-top: 8px; }
+
+.jx530-ai-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 1px solid rgba(59,108,230,0.28);
+  background: #fff;
+  border-radius: 10px;
+  padding: 8px 10px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.jx530-ai-option:hover { border-color: #3b6ce6; transform: translateY(-1px); }
+
+.jx530-ai-option .jx530-opt-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 4px;
+}
+
+.jx530-ai-option:nth-child(1) .jx530-opt-tag { background: #e0452c; }
+.jx530-ai-option:nth-child(2) .jx530-opt-tag { background: #f09a1a; }
+.jx530-ai-option:nth-child(3) .jx530-opt-tag { background: #2aa515; }
+.jx530-ai-option .jx530-opt-tone { font-size: 10px; color: #9aa3b5; margin-left: 6px; }
+.jx530-ai-option .jx530-opt-text { display: block; font-size: 13px; color: #333; line-height: 1.5; }
+
+/* ===== 底部输入区 ===== */
+.jx530-chat-inputbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px 14px;
+  background: #fff;
+  border-top: 1px solid #eee;
+}
+
+.jx530-chat-ai-btn {
+  flex: none;
+  border: none;
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  background: linear-gradient(135deg, #5b8bff, #3b6ce6);
+}
+
+.jx530-chat-ai-btn:disabled { opacity: 0.6; cursor: wait; }
+
+.jx530-chat-input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #e2e2e2;
+  border-radius: 999px;
+  padding: 9px 14px;
+  font-size: 14px;
+  outline: none;
+}
+
+.jx530-chat-input:focus { border-color: #ffd54d; }
+
+.jx530-chat-send {
+  flex: none;
+  border: none;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  background: #ffd54d;
+  color: #3a2d00;
+}

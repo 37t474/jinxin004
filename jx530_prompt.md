@@ -690,3 +690,14 @@ touch-action:pan-y、0.3s 过渡、300ms 冷却）；
 ```
 
 - **执行内容**：选定「AI 智能发布助手」实验指导书第三类方向（Harness Engineering 结构化输出）。jx_project 新增 /api/jx530_listing（JSON 结构约定 → system 提示词+少样本 → temperature 0.3 → 解析与字段校验 → 失败重试 1 次 → 本地兜底），调用痕迹入 llm_logs；530jx/xianyu.html 的"发闲置"卡片新增点击弹出发布弹层（新增 xianyu_ai.css 与 js/jx530_listing.js，新代码统一 jx530_ 前缀），AI 生成标题/描述/分类/卖点/定价建议自动填充表单。实测 iPad/iPhone 案例 5~8 秒生成成功。
+
+## 2026-12-03 15:40:00
+
+- **模型**：GLM-5.3-Flash
+- **提示词**：
+
+```text
+根据 D:\jx_project 这个项目报告和我之前做的LLM应用设计帮我设计一款可以使用在闲鱼APP前端页面使用的AI工具，在我的xiaoxi基础上添加
+```
+
+- **执行内容**：按《LLM应用设计-实验指导书》在 xiaoxi.html 落地「AI 卖家小助手」——点击顾客会话进入聊天详情视图，模拟买家消息覆盖议价/成色/发货场景，「AI 建议」调用 jx_project 后端 /api/jx530_xianyu_reply 获取结构化 JSON（意图+置信度+三档回复+话术提示，含字段校验/重试/兜底），点建议填入发送，后端不可达自动降级离线演示模式；新增 xiaoxi_ai.css 与 js/jx530_xiaoxi_ai.js，请求响应 console.log 留证，浏览器全流程实测通过。

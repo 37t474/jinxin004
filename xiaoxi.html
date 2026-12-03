@@ -1,11 +1,15 @@
 <!DOCTYPE html>
 <!--
-  项目：闲鱼APP 网页元素设计 - 消息页（SVG 导航版）
+  项目：闲鱼APP 网页元素设计 - 消息页（SVG 导航版 + AI 卖家小助手）
   学号：24001010530  姓名：金鑫  班级：计算机24005
   导航说明：底部导航使用 iconfont.js 注入的 SVG Symbol（font xianyu/ 目录），
     页面用 <use href="#icon-xxx"> 引用矢量图形——与字体图标技术互为对照
     （指导书要求：这一步与字体图标步骤的技术有区别）；
     新增类名以 jx530- 前缀命名；五项页面互链，当前页"消息"高亮
+  AI 助手（2026-12-03，LLM应用设计实验）：点击顾客会话进入聊天详情，
+    「模拟买家消息」按脚本触发议价/成色/发货等场景，「AI 建议」调用
+    /api/jx530_xianyu_reply 获取意图识别 + 三档结构化回复建议；
+    后端不可用时自动降级为离线演示模式
 -->
 <html lang="zh-CN">
 <head>
@@ -13,11 +17,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>闲鱼 - 消息</title>
   <link rel="stylesheet" href="xiaoxi.css">
+  <link rel="stylesheet" href="xiaoxi_ai.css">
 </head>
 <body>
 
-  <!-- 整个手机页面容器 -->
-  <div class="jx530-page">
+  <!-- 整个手机页面容器（容器 id 供 AI 助手脚本切换视图） -->
+  <div class="jx530-page" id="jx530_page">
 
     <!-- ============ 顶部标题栏 ============ -->
     <header class="jx530-topbar">
@@ -49,7 +54,7 @@
         </div>
       </div>
 
-      <div class="jx530-msg">
+      <div class="jx530-msg" id="jx530_msg_buyer" style="cursor:pointer;" title="点击进入对话，体验 AI 卖家小助手">
         <span class="jx530-msg-avatar jx530-msg-avatar-buyer"><svg aria-hidden="true"><use href="#icon-wode"></use></svg></span>
         <div class="jx530-msg-body">
           <div class="jx530-msg-head">
@@ -88,6 +93,45 @@
       </nav>
     </main>
 
+    <!-- ============ AI 聊天详情视图（点击顾客会话打开） ============ -->
+    <section class="jx530-chat" id="jx530_chat_view">
+      <div class="jx530-chat-top">
+        <button type="button" class="jx530-chat-back" id="jx530_btn_back">←</button>
+        <div class="jx530-chat-title">
+          <h2>鱼小铺顾客「小鱼干」</h2>
+          <p>在线 · 通常 1 分钟内回复</p>
+        </div>
+        <span class="jx530-ai-badge" id="jx530_ai_badge">AI 在线</span>
+      </div>
+
+      <div class="jx530-item-card">
+        <span class="jx530-item-emoji">🎧</span>
+        <div class="jx530-item-info">
+          <h3>99新蓝牙耳机 降噪版</h3>
+          <p>标价 ¥129 · <span class="jx530-item-floor">心理底价 ¥99（仅卖家可见）</span></p>
+        </div>
+      </div>
+
+      <div class="jx530-bubbles" id="jx530_bubbles"></div>
+
+      <div class="jx530-ai-panel" id="jx530_ai_panel">
+        <div class="jx530-ai-head">
+          <span class="jx530-ai-intent" id="jx530_ai_intent">意图：—</span>
+          <span class="jx530-ai-conf" id="jx530_ai_conf"></span>
+          <span class="jx530-ai-src" id="jx530_ai_src"></span>
+        </div>
+        <p class="jx530-ai-tip" id="jx530_ai_tip"></p>
+        <div class="jx530-ai-options" id="jx530_ai_options"></div>
+      </div>
+
+      <div class="jx530-chat-inputbar">
+        <button type="button" class="jx530-chat-ai-btn" id="jx530_btn_buyer">👋 模拟买家</button>
+        <button type="button" class="jx530-chat-ai-btn" id="jx530_btn_ai">🤖 AI 建议</button>
+        <input type="text" class="jx530-chat-input" id="jx530_input" placeholder="回复买家…" />
+        <button type="button" class="jx530-chat-send" id="jx530_btn_send">发送</button>
+      </div>
+    </section>
+
     <!-- ============ 底部导航栏（SVG Symbol 版，固定+自适应五等分） ============ -->
     <nav class="jx530-tabbar">
       <a class="jx530-tab" href="xianyu3.html">
@@ -117,6 +161,9 @@
 
   <!-- iconfont Symbol 注入脚本（本地 font xianyu 目录，会把 5 个 symbol 注入 body） -->
   <script src="font xianyu/iconfont.js"></script>
+
+  <!-- AI 卖家小助手（LLM应用设计实验：意图识别 + 三档回复结构化输出） -->
+  <script src="js/jx530_xiaoxi_ai.js"></script>
 
 </body>
 </html>

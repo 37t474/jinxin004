@@ -679,3 +679,14 @@ touch-action:pan-y、0.3s 过渡、300ms 冷却）；
 ```
 
 - **执行内容**：重写海报工坊 Canvas 合成布局——底部景深渐变 + 圆角毛玻璃信息卡 + 金色装饰条 + 动态字号标题 + 独立分隔线 + 右下角学号落款，两轮浏览器实测通过；第⑤张实践截图（img/jx530_llm_practice_5.png）同步更新为新布局。
+
+## 2026-12-03 15:00:00
+
+- **模型**：GLM-5.3-Flash
+- **提示词**：
+
+```text
+根据《LLM应用设计-实验指导书》和之前做的 LLM 应用设计，帮我设计一款可以使用在闲鱼 APP 前端页面使用的 AI 工具
+```
+
+- **执行内容**：选定「AI 智能发布助手」实验指导书第三类方向（Harness Engineering 结构化输出）。jx_project 新增 /api/jx530_listing（JSON 结构约定 → system 提示词+少样本 → temperature 0.3 → 解析与字段校验 → 失败重试 1 次 → 本地兜底），调用痕迹入 llm_logs；530jx/xianyu.html 的"发闲置"卡片新增点击弹出发布弹层（新增 xianyu_ai.css 与 js/jx530_listing.js，新代码统一 jx530_ 前缀），AI 生成标题/描述/分类/卖点/定价建议自动填充表单。实测 iPad/iPhone 案例 5~8 秒生成成功。

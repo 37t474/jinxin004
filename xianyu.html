@@ -2,6 +2,8 @@
 <!--
   项目：闲鱼APP 网页元素设计 - 卖闲置发布页
   学号：24001010530  姓名：金鑫  班级：计算机24005
+  2026-12-03 新增：AI 智能发布助手（点击"发闲置"卡片弹出发布弹层，
+  一句话商品描述 → 大模型生成标题/描述/分类/卖点/定价建议，jx530_ 前缀新增代码）
 -->
 <html lang="zh-CN">
 <head>
@@ -9,6 +11,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>闲鱼 - 来闲鱼搞点钱</title>
   <link rel="stylesheet" href="xianyu.css">
+  <link rel="stylesheet" href="xianyu_ai.css">
 </head>
 <body>
 
@@ -25,13 +28,13 @@
     <section class="sell-section">
       <h2 class="section-title">自己卖</h2>
 
-      <!-- 发闲置：整行黄色卡片 -->
-       
-      <div class="card jx-card-yellow">
+      <!-- 发闲置：整行黄色卡片（点击弹出发布弹层 + AI 智能发布助手） -->
+
+      <div class="card jx-card-yellow" id="jx530_open_card">
         <img class="card-icon" src="img/faxianzhi.jpg" alt="发闲置">
         <div class="card-text">
-          <p class="card-name">发闲置</p>
-          <p class="card-desc">自己拍图卖啥都能换钱</p>
+          <p class="card-name">发闲置 <span style="font-size:11px;color:#b8860b;">AI 助手</span></p>
+          <p class="card-desc">一句话描述，AI 帮你写文案定价</p>
         </div>
       </div>
 
@@ -74,7 +77,53 @@
       <img src="img/guanbianniu.jpg" alt="关闭">
     </div>
 
+    <!-- ============ AI 智能发布助手：发布弹层（2026-12-03 新增） ============ -->
+    <div class="jx530_publish_mask" id="jx530_publish_mask">
+      <div class="jx530_publish_panel">
+        <div class="jx530_panel_head">
+          <span class="jx530_panel_title">发布闲置</span>
+          <button type="button" class="jx530_panel_close" id="jx530_panel_close">✕</button>
+        </div>
+
+        <!-- AI 区块：一句话描述生成 -->
+        <div class="jx530_ai_box">
+          <label class="jx530_ai_label" for="jx530_ai_input">🤖 AI 智能填写：一句话描述你的宝贝</label>
+          <textarea class="jx530_ai_input" id="jx530_ai_input" maxlength="200"
+            placeholder="如：iPhone 13 128G 蓝色 9成新 有盒子"></textarea>
+          <button type="button" class="jx530_ai_btn" id="jx530_ai_btn">🪄 AI 智能填写</button>
+          <p class="jx530_ai_status" id="jx530_ai_status"></p>
+          <div class="jx530_ai_summary" id="jx530_ai_summary">
+            <div class="jx530_points_row" id="jx530_points_row"></div>
+            <p class="jx530_price_tip" id="jx530_price_tip"></p>
+          </div>
+        </div>
+
+        <!-- 发布表单（AI 自动填充，可手动修改） -->
+        <label class="jx530_form_label" for="jx530_form_title">标题</label>
+        <input class="jx530_form_input" id="jx530_form_title" maxlength="30" placeholder="10~30 字，含品名与关键卖点">
+
+        <label class="jx530_form_label" for="jx530_form_desc">描述</label>
+        <textarea class="jx530_form_area" id="jx530_form_desc" placeholder="闲鱼风格文案：成色、使用时长、出售原因等"></textarea>
+
+        <label class="jx530_form_label" for="jx530_form_category">分类</label>
+        <select class="jx530_form_select" id="jx530_form_category">
+          <option>数码</option>
+          <option>服装</option>
+          <option>图书</option>
+          <option>家电</option>
+          <option>美妆</option>
+          <option>运动</option>
+          <option>母婴</option>
+          <option>游戏</option>
+          <option>其他</option>
+        </select>
+
+        <button type="button" class="jx530_publish_btn" id="jx530_publish_btn">发布</button>
+      </div>
+    </div>
+
   </div>
 
+  <script src="js/jx530_listing.js"></script>
 </body>
 </html>

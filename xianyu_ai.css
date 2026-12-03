@@ -1,0 +1,191 @@
+/* ============ 闲鱼 AI 智能发布助手样式（新增代码统一 jx530_ 前缀） ============ */
+/*
+  功能名称：闲鱼 AI 智能发布助手
+  功能简介：发布闲置弹层内的 AI 工具样式（一句话描述 → 大模型生成商品发布信息）
+  作者：金鑫 24001010530 | 建立时间：2026-12-03 | 使用模型：GLM-5.3-Flash
+*/
+
+/* 发布弹层遮罩 */
+.jx530_publish_mask {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(0, 0, 0, 0.55);
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.jx530_publish_mask.jx530_show { display: flex; }
+
+/* 发布弹层面板（底部弹出，闲鱼风格） */
+.jx530_publish_panel {
+  width: 100%;
+  max-width: 480px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 20px 20px 0 0;
+  padding: 18px 20px 28px;
+  transform: translateY(30px);
+  opacity: 0;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.jx530_publish_mask.jx530_show .jx530_publish_panel {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+/* 弹层头部 */
+.jx530_panel_head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.jx530_panel_title {
+  font-size: 18px;
+  font-weight: 900;
+  color: #111111;
+}
+
+.jx530_panel_close {
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  background: #f2f3f5;
+  color: #666;
+  font-size: 16px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+/* AI 区块 */
+.jx530_ai_box {
+  background: linear-gradient(135deg, #fffbe0, #fff3b0);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 16px;
+}
+
+.jx530_ai_label {
+  font-size: 14px;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 8px;
+}
+
+.jx530_ai_input {
+  width: 100%;
+  min-height: 56px;
+  resize: vertical;
+  border: 1.5px solid #ffe843;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  background: #fff;
+}
+
+.jx530_ai_input:focus { border-color: #ffd400; }
+
+.jx530_ai_btn {
+  width: 100%;
+  margin-top: 10px;
+  padding: 11px;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 900;
+  color: #333;
+  background: linear-gradient(90deg, #ffe843, #ffd400);
+  cursor: pointer;
+}
+
+.jx530_ai_btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.jx530_ai_status {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #b8860b;
+  min-height: 16px;
+}
+
+/* AI 生成的卖点与定价摘要 */
+.jx530_ai_summary {
+  display: none;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(184, 134, 11, 0.35);
+}
+
+.jx530_ai_summary.jx530_show { display: block; }
+
+.jx530_points_row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.jx530_point_chip {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #8a6d00;
+  background: rgba(255, 212, 0, 0.28);
+}
+
+.jx530_price_tip {
+  font-size: 12px;
+  color: #8a6d00;
+  line-height: 1.6;
+}
+
+/* 表单字段 */
+.jx530_form_label {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: #333;
+  margin: 12px 0 6px;
+}
+
+.jx530_form_input,
+.jx530_form_area,
+.jx530_form_select {
+  width: 100%;
+  border: 1.5px solid #e5e6e8;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-family: inherit;
+  background: #fff;
+  color: #111;
+  outline: none;
+}
+
+.jx530_form_input:focus,
+.jx530_form_area:focus,
+.jx530_form_select:focus { border-color: #ffd400; }
+
+.jx530_form_area { min-height: 96px; resize: vertical; }
+
+/* 底部发布按钮 */
+.jx530_publish_btn {
+  width: 100%;
+  margin-top: 18px;
+  padding: 13px;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 900;
+  color: #111;
+  background: linear-gradient(90deg, #ffe843, #ffd400);
+  cursor: pointer;
+}

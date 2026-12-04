@@ -701,3 +701,14 @@ touch-action:pan-y、0.3s 过渡、300ms 冷却）；
 ```
 
 - **执行内容**：按《LLM应用设计-实验指导书》在 xiaoxi.html 落地「AI 卖家小助手」——点击顾客会话进入聊天详情视图，模拟买家消息覆盖议价/成色/发货场景，「AI 建议」调用 jx_project 后端 /api/jx530_xianyu_reply 获取结构化 JSON（意图+置信度+三档回复+话术提示，含字段校验/重试/兜底），点建议填入发送，后端不可达自动降级离线演示模式；新增 xiaoxi_ai.css 与 js/jx530_xiaoxi_ai.js，请求响应 console.log 留证，浏览器全流程实测通过。
+
+## 2026-12-04 10:30:00
+
+- **模型**：GLM-5.3-Flash
+- **提示词**：
+
+```text
+D:\jx_project 根据这个项目报告和我之前做的LLM应用设计帮我设计一款可以使用在闲鱼APP前端页面使用的AI工具，在我的xiaoxi基础上添加，但是要额外创建，不要覆盖xiaoxi
+```
+
+- **执行内容**：结合《LLM应用设计-实验指导书》与 jx_project 已有能力（/api/jx530_ai_chat 多平台对话），新建 xiaoxi-ai.html「闲鱼 AI 交易助理·鱼小智」：闲鱼消息页视觉风格、5 个场景化 system prompt（自由问答/砍价回复/发布文案/估价参考/物流售后）、多轮上下文+localStorage 持久化、localhost:8530 不可达时规则引擎降级演示模式、console 请求响应留证；xiaoxi.html 顶部加入口卡片（原文件不覆盖），index.html 加目录条目。

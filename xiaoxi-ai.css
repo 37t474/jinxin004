@@ -1,0 +1,431 @@
+/* ============ 闲鱼「AI 交易助理 · 鱼小智」页面样式 ============ */
+/*
+  项目：闲鱼APP 网页元素设计 - AI 交易助理（xiaoxi-ai.html 专属）
+  学号：24001010530  姓名：金鑫  班级：计算机24005
+  命名说明：类名/id 统一以 jx530_ 前缀命名（项目约定）
+*/
+
+/* 全局重置 */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: #f5f5f5;
+  font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #333;
+}
+
+/* 手机页面容器：限宽居中，底部给固定导航+输入区留位 */
+.jx530_page {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background-color: #f7f7f7;
+  padding-bottom: 132px;
+  position: relative;
+}
+
+/* ============ 顶部标题栏（闲鱼黄渐变，与 xiaoxi 同风格） ============ */
+.jx530_topbar {
+  padding: 12px 16px;
+  background: linear-gradient(180deg, #ffe27a 0%, #ffd21e 100%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.jx530_back {
+  font-size: 26px;
+  line-height: 1;
+  color: #333;
+  text-decoration: none;
+  width: 28px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.jx530_topbar_title {
+  flex: 1;
+  min-width: 0;
+}
+
+.jx530_topbar_title h1 {
+  font-size: 17px;
+  color: #333;
+}
+
+.jx530_topbar_title p {
+  font-size: 11px;
+  color: #7a6a1f;
+  margin-top: 2px;
+}
+
+/* 服务状态圆点：绿=已连接后端，黄=本地演示模式，灰=检测中 */
+.jx530_status_dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: #bbb;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55);
+}
+
+.jx530_status_dot.jx530_dot_online { background-color: #34c759; }
+.jx530_status_dot.jx530_dot_demo   { background-color: #ff9500; }
+
+/* ============ 场景切换栏（横向滚动标签） ============ */
+.jx530_scene_bar {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #fff;
+  border-bottom: 1px solid #eee;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.jx530_scene_bar::-webkit-scrollbar { display: none; }
+
+.jx530_scene {
+  flex-shrink: 0;
+  border: 1px solid #e3e3e3;
+  background: #fafafa;
+  color: #666;
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+
+.jx530_scene.jx530_scene_active {
+  background: linear-gradient(135deg, #ffe27a, #ffd21e);
+  border-color: #ffd21e;
+  color: #5c4a00;
+  font-weight: bold;
+}
+
+/* ============ 对话区 ============ */
+.jx530_chat {
+  padding: 14px 14px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* 欢迎卡片 */
+.jx530_welcome {
+  background: #fff;
+  border-radius: 14px;
+  padding: 20px 18px;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+}
+
+.jx530_welcome_icon { font-size: 40px; }
+
+.jx530_welcome h2 {
+  font-size: 17px;
+  margin: 8px 0 6px;
+  color: #333;
+}
+
+.jx530_welcome p {
+  font-size: 13px;
+  color: #888;
+  line-height: 1.7;
+}
+
+.jx530_welcome ul {
+  list-style: none;
+  text-align: left;
+  margin: 12px auto 4px;
+  max-width: 320px;
+}
+
+.jx530_welcome li {
+  font-size: 13px;
+  color: #555;
+  line-height: 2;
+  padding-left: 18px;
+  position: relative;
+}
+
+.jx530_welcome li::before {
+  content: "🐟";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 11px;
+}
+
+.jx530_welcome_tip {
+  margin-top: 10px !important;
+  font-size: 11px !important;
+  color: #bbb !important;
+}
+
+/* 消息行：AI 左、用户右 */
+.jx530_msg_row {
+  display: flex;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.jx530_msg_row.jx530_msg_user {
+  flex-direction: row-reverse;
+}
+
+.jx530_msg_avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: #fff;
+  font-weight: bold;
+}
+
+.jx530_msg_ai .jx530_msg_avatar {
+  background: linear-gradient(135deg, #ffe27a, #ffb300);
+}
+
+.jx530_msg_user .jx530_msg_avatar {
+  background: linear-gradient(135deg, #4a90d9, #2b6cb0);
+}
+
+.jx530_bubble {
+  max-width: 76%;
+  padding: 10px 13px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  word-break: break-word;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.jx530_msg_ai .jx530_bubble {
+  background: #fff;
+  color: #333;
+  border-top-left-radius: 4px;
+}
+
+.jx530_msg_user .jx530_bubble {
+  background: linear-gradient(135deg, #ffe27a, #ffd21e);
+  color: #4a3a00;
+  border-top-right-radius: 4px;
+}
+
+/* 演示模式标签 */
+.jx530_demo_tag {
+  display: inline-block;
+  font-size: 10px;
+  color: #b26a00;
+  background: #fff3d6;
+  border: 1px solid #ffd21e;
+  border-radius: 6px;
+  padding: 1px 6px;
+  margin-bottom: 6px;
+}
+
+/* AI 正在输入的三点动画 */
+.jx530_typing {
+  display: inline-flex;
+  gap: 5px;
+  padding: 4px 2px;
+}
+
+.jx530_typing span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #c9b45a;
+  animation: jx530_blink 1.2s infinite ease-in-out;
+}
+
+.jx530_typing span:nth-child(2) { animation-delay: 0.2s; }
+.jx530_typing span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes jx530_blink {
+  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-3px); }
+}
+
+/* ============ 快捷提问区 ============ */
+.jx530_quick {
+  display: flex;
+  gap: 8px;
+  padding: 4px 14px 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.jx530_quick::-webkit-scrollbar { display: none; }
+
+.jx530_quick_chip {
+  flex-shrink: 0;
+  border: 1px solid #ffd21e;
+  background: #fffdf0;
+  color: #8a6d1a;
+  font-size: 12px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+
+.jx530_quick_chip:hover { background: #fff6c9; }
+
+/* ============ 输入区（固定在底部导航上方） ============ */
+.jx530_input_bar {
+  position: fixed;
+  bottom: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  background: #fff;
+  border-top: 1px solid #eee;
+  padding: 8px 10px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  z-index: 11;
+}
+
+.jx530_input_bar textarea {
+  flex: 1;
+  border: 1px solid #e3e3e3;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 14px;
+  font-family: inherit;
+  resize: none;
+  max-height: 84px;
+  outline: none;
+  line-height: 1.5;
+}
+
+.jx530_input_bar textarea:focus {
+  border-color: #ffd21e;
+  box-shadow: 0 0 0 3px rgba(255, 210, 30, 0.18);
+}
+
+.jx530_send_btn {
+  border: none;
+  background: linear-gradient(135deg, #ffe27a, #ffd21e);
+  color: #4a3a00;
+  font-weight: bold;
+  font-size: 14px;
+  padding: 9px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: inherit;
+  flex-shrink: 0;
+}
+
+.jx530_send_btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.jx530_clear_btn {
+  border: 1px solid #ddd;
+  background: #fff;
+  color: #999;
+  font-size: 12px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: inherit;
+  flex-shrink: 0;
+}
+
+.jx530_clear_btn:hover { color: #ff6b6b; border-color: #ff6b6b; }
+
+/* ============ 底部导航（与 xiaoxi 同款） ============ */
+.jx530_tabbar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  height: 60px;
+  background-color: #fff;
+  border-top: 1px solid #eee;
+  display: flex;
+  z-index: 10;
+}
+
+.jx530_tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: #999;
+  transition: color 0.15s;
+}
+
+.jx530_svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+  display: block;
+}
+
+.jx530_tab_label {
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+.jx530_tab_active { color: #ffd21e; }
+
+.jx530_tab_center {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: #ffd21e;
+  margin-top: -22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.jx530_tab_center .jx530_svg {
+  width: 26px;
+  height: 26px;
+  fill: #fff;
+}
+
+/* 返回课堂目录小胶囊 */
+.jx530_home_link {
+  display: block;
+  text-align: center;
+  margin: 18px auto 4px;
+  width: fit-content;
+  font-size: 12px;
+  color: #666;
+  text-decoration: none;
+  border: 1px solid #ddd;
+  border-radius: 14px;
+  padding: 6px 16px;
+  background: #fff;
+}
+
+.jx530_home_link:hover {
+  color: #d4a800;
+  border-color: #ffd21e;
+}

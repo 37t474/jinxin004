@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<!--
+  项目：高级网页设计I 三级项目 - 闲鱼二手交易网站 · AI 交易助理「鱼小智」
+  功能名称：xiaoxi-ai.html —— AI 交易助理对话页（LLM 智能问答，满足指导书大模型调用要求）
+  功能简介：接入 jx_project 后端（http://localhost:8530/api/jx530_ai_chat）的闲鱼场景 AI 助理，
+    支持 5 个场景化 system 提示词（自由问答/砍价回复/发布文案/估价参考/物流售后）、
+    多轮对话上下文与 localStorage 持久化；后端不可达时自动降级为本地规则引擎演示模式，页面永不白屏。
+  学号：24001010530  姓名：金鑫  班级：计算机24005
+  建立时间：2026-12-04（2026-12-07 整合进三级项目 xianyu530）  使用模型：GLM-5.3-Flash
+  命名约定：类名/id/JS 变量统一 jx530_ 前缀；底部导航复用 fonts/ 目录的 SVG Symbol
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>闲鱼 - AI 交易助理鱼小智</title>
+  <!-- 全站统一外部样式表 -->
+  <link rel="stylesheet" href="css/jinxin530.css">
+</head>
+<body class="jx530_body-light">
+
+  <!-- 整个手机页面容器 -->
+  <div class="jx530_page">
+
+    <!-- ============ 顶部标题栏 ============ -->
+    <header class="jx530_topbar">
+      <a class="jx530_back" href="xiaoxi.html" aria-label="返回消息页">‹</a>
+      <div class="jx530_topbar_title">
+        <h1>AI 交易助理 · 鱼小智</h1>
+        <p id="jx530_status_text">正在检测服务…</p>
+      </div>
+      <span class="jx530_status_dot" id="jx530_status_dot" title="服务连接状态"></span>
+    </header>
+
+    <!-- ============ 场景切换（提示词工程：每个场景对应一套 system prompt） ============ -->
+    <nav class="jx530_scene_bar" id="jx530_scene_bar">
+      <button type="button" class="jx530_scene jx530_scene_active" data-jx530_scene="chat">💬 自由问答</button>
+      <button type="button" class="jx530_scene" data-jx530_scene="bargain">🤝 砍价回复</button>
+      <button type="button" class="jx530_scene" data-jx530_scene="listing">📝 发布文案</button>
+      <button type="button" class="jx530_scene" data-jx530_scene="price">⚖️ 估价参考</button>
+      <button type="button" class="jx530_scene" data-jx530_scene="aftersale">📦 物流售后</button>
+    </nav>
+
+    <!-- ============ 对话区 ============ -->
+    <main class="jx530_chat" id="jx530_chat">
+
+      <!-- 欢迎卡片（首屏介绍 + 能力说明） -->
+      <section class="jx530_welcome" id="jx530_welcome">
+        <div class="jx530_welcome_icon">🐟</div>
+        <h2>你好，我是鱼小智</h2>
+        <p>你的闲鱼交易 AI 助理，可以帮你：</p>
+        <ul>
+          <li>买家砍价时，一键生成三种语气的回复话术</li>
+          <li>输入商品名，自动写卖点满满的发布文案</li>
+          <li>根据成色与行情给出估价区间建议</li>
+          <li>解答发货、物流、退换货等售后问题</li>
+        </ul>
+        <p class="jx530_welcome_tip">切换上方场景标签开始体验，对话记录会自动保存在本机</p>
+      </section>
+
+      <!-- 消息气泡由 JS 动态插入 -->
+    </main>
+
+    <!-- ============ 快捷提问（随场景变化） ============ -->
+    <div class="jx530_quick" id="jx530_quick"></div>
+
+    <!-- ============ 输入区 ============ -->
+    <footer class="jx530_input_bar">
+      <textarea id="jx530_input" rows="1" maxlength="500"
+        placeholder="输入消息，Enter 发送 / Shift+Enter 换行"></textarea>
+      <button type="button" id="jx530_send_btn" class="jx530_send_btn">发送</button>
+      <button type="button" id="jx530_clear_btn" class="jx530_clear_btn" title="清空当前会话">清空</button>
+    </footer>
+
+    <!-- ============ 底部导航栏（与 xiaoxi 同款 SVG Symbol，消息项高亮） ============ -->
+    <nav class="jx530_tabbar">
+      <a class="jx530_tab" href="index.html">
+        <svg class="jx530_svg" aria-hidden="true"><use href="#icon-xianyu-weixuanzhong"></use></svg>
+        <span class="jx530_tab_label">首页</span>
+      </a>
+      <a class="jx530_tab" href="tongcheng.html">
+        <svg class="jx530_svg" aria-hidden="true"><use href="#icon-dingwei"></use></svg>
+        <span class="jx530_tab_label">同城</span>
+      </a>
+      <a class="jx530_tab" href="publish.html">
+        <span class="jx530_tab_center"><svg class="jx530_svg" aria-hidden="true"><use href="#icon-xianyu-xiangqingguanzhu"></use></svg></span>
+        <span class="jx530_tab_label">卖闲置</span>
+      </a>
+      <a class="jx530_tab jx530_tab_active" href="xiaoxi.html">
+        <svg class="jx530_svg" aria-hidden="true"><use href="#icon-xiaoxi"></use></svg>
+        <span class="jx530_tab_label">消息</span>
+      </a>
+      <a class="jx530_tab" href="profile.html">
+        <svg class="jx530_svg" aria-hidden="true"><use href="#icon-wode"></use></svg>
+        <span class="jx530_tab_label">我的</span>
+      </a>
+    </nav>
+
+    <!-- 返回首页 -->
+    <a class="jx530_home_link" href="index.html">← 返回首页</a>
+
+  </div>
+
+  <!-- iconfont Symbol 注入脚本（与 xiaoxi 共用本地 fonts 目录） -->
+  <script src="fonts/iconfont.js"></script>
+  <script src="js/jx530_xiaoxi_ai.js"></script>
+</body>
+</html>

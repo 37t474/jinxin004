@@ -1,0 +1,1693 @@
+/* ============================================================
+   闲鱼三级项目 · 全站统一外部样式表 jinxin530.css
+   功能名称：jinxin530.css —— 三级项目所有页面共同引用的唯一外部 CSS
+   功能简介：整合首页/发布/我的/消息/同城/AI 助理六个页面的全部样式，
+     按指导书要求所有页面只引用这一个外部样式表（文件名为姓名全拼）；
+     重名类（.jx-page / .card / body 背景）已按页面作用域拆分避免冲突
+   作者：金鑫  学号：24001010530  班级：计算机24005
+   建立时间：2026-12-07  使用模型：GLM-5.3-Flash
+   ============================================================ */
+
+/* ============ 公共样式：全局重置 ============ */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* 公共样式：正文字体（背景色由页面级 body 类区分） */
+body {
+  font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #333;
+}
+
+/* 首页/发布/我的 三页的页面外背景色 */
+body.jx530_body-gray { background-color: #e8e8e8; }
+
+/* 消息/同城/AI助理 三页的页面外背景色 */
+body.jx530_body-light { background-color: #f5f5f5; }
+
+/* ============ 公共样式：手机页面容器 ============ */
+/* 首页容器（index.html）：白色背景 + 底部给固定导航留空间 */
+.jx-page {
+  max-width: 480px;
+  min-height: 100vh;
+  margin: 0 auto;
+  background-color: #ffffff;
+  padding-bottom: 70px;               /* 底部导航栏高度 */
+}
+
+/* 发布页容器（publish.html）：左右内边距 + 底部给关闭按钮留空间 */
+.jx-page-publish {
+  background-color: #ffffff;
+  padding: 0 20px 100px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 我的页容器（profile.html）：浅灰背景 + 四周内边距 */
+.jx-page-profile {
+  background-color: #f4f4f4;
+  padding: 16px 16px 90px;
+  position: relative;
+}
+
+/* 消息/同城页容器（xiaoxi.html / tongcheng.html）：限宽居中 */
+.jx530-page {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background-color: #ffffff;
+  padding-bottom: 70px;               /* 给固定导航留出空间 */
+}
+
+/* AI 助理页容器（xiaoxi-ai.html）：底部给固定导航+输入区留位 */
+.jx530_page {
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background-color: #f7f7f7;
+  padding-bottom: 132px;
+  position: relative;
+}
+
+/* ============ 公共样式：字体图标版底部导航（固定 + flex 五等分） ============ */
+.jx530-tabbar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  height: 60px;
+  background-color: #fff;
+  border-top: 1px solid #eee;
+  display: flex;
+  z-index: 10;
+}
+
+.jx530-tab {
+  flex: 1;                              /* 五项均分，宽度随屏幕自适应 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: #999;                          /* 未选中：灰色 */
+  transition: color 0.15s;
+}
+
+.jx530-tab .iconfont {
+  font-size: 24px;                      /* 字体图标的大小 = 字号 */
+  line-height: 1;
+}
+
+.jx530-tab-label {
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+/* 选中项：闲鱼黄 */
+.jx530-tab-active {
+  color: #ffd21e;
+}
+
+/* 中间凸起的卖闲置按钮：黄色圆底 + 白色加号 */
+.jx530-tab-center {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: #ffd21e;
+  margin-top: -22px;                    /* 负外边距向上凸出导航栏 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.jx530-tab-center .iconfont {
+  font-size: 26px;
+  color: #fff;
+}
+
+/* ============ 公共样式：SVG Symbol 版底部导航图标（消息/AI 页使用） ============ */
+/* SVG 图标：大小交给宽高，颜色 fill: currentColor 跟随 .jx530-tab 的 color */
+.jx530-svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+  display: block;
+}
+
+.jx530_tab_label {
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+.jx530_tab_active { color: #ffd21e; }
+
+.jx530_tab_center {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: #ffd21e;
+  margin-top: -22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.jx530_tab_center .jx530_svg {
+  width: 26px;
+  height: 26px;
+  fill: #fff;
+}
+
+/* ============ 公共样式：返回首页小胶囊（金鑫 24001010530） ============ */
+.jx530-home-link {
+  text-align: center;
+  margin-top: 16px;
+}
+
+.jx530-home-link a {
+  font-size: 12px;
+  color: #666;
+  text-decoration: none;
+  border: 1px solid #ddd;
+  border-radius: 14px;
+  padding: 6px 16px;
+}
+
+.jx530-home-link a:hover {
+  color: #ffd21e;
+  border-color: #ffd21e;
+}
+
+/* AI 页的返回胶囊（独立成块，本身是 <a>） */
+.jx530_home_link {
+  display: block;
+  text-align: center;
+  margin: 18px auto 4px;
+  width: fit-content;
+  font-size: 12px;
+  color: #666;
+  text-decoration: none;
+  border: 1px solid #ddd;
+  border-radius: 14px;
+  padding: 6px 16px;
+  background: #fff;
+}
+
+.jx530_home_link:hover {
+  color: #d4a800;
+  border-color: #ffd21e;
+}
+
+/* ============================================================
+   首页 index.html（原 xianyu3.html）
+   ============================================================ */
+
+/* ============ 顶部导航栏 ============ */
+.top-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px 8px;
+}
+
+.nav-menu {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.nav-item {
+  font-size: 17px;
+  color: #333333;
+  text-decoration: none;
+  font-weight: normal;
+  position: relative;
+}
+
+/* 当前选中的「首页」：加粗 + 下划线 */
+.nav-item.active {
+  font-weight: 900;
+  color: #111111;
+}
+
+.nav-item.active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 3px;
+  background-color: #111111;
+  border-radius: 2px;
+}
+
+/* 来捡漏红色标签 */
+.jianlou-badge {
+  height: 18px;
+  vertical-align: middle;
+  mix-blend-mode: multiply;
+}
+
+/* 右上角签到 */
+.qiandao img {
+  height: 44px;
+  display: block;
+}
+
+/* ============ 搜索栏 ============ */
+.search-bar {
+  display: flex;
+  align-items: center;
+  margin: 6px 16px 12px;
+  padding: 8px 10px;
+  background-color: #f5f5f5;
+  border-radius: 22px;
+  height: 40px;
+}
+
+.search-icon {
+  width: 18px;
+  height: 18px;
+  margin-right: 8px;
+  mix-blend-mode: multiply;
+  flex-shrink: 0;
+}
+
+.search-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 14px;
+  color: #333;
+}
+
+.search-input::placeholder {
+  color: #999;
+}
+
+.camera-icon {
+  width: 22px;
+  height: 22px;
+  margin: 0 10px;
+  flex-shrink: 0;
+}
+
+.search-btn {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background-color: #111;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.search-btn img {
+  width: 16px;
+  height: 16px;
+  filter: invert(1);        /* 黑色放大镜图标变白 */
+}
+
+/* ============ 分类筛选标签 ============ */
+.filter-tabs {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 16px 10px;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.filter-tabs a {
+  font-size: 14px;
+  color: #333;
+  text-decoration: none;
+}
+
+.filter-active {
+  font-weight: 900;
+  color: #111 !important;
+  position: relative;
+}
+
+.filter-active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 3px;
+  background-color: #111;
+  border-radius: 2px;
+}
+
+.filter-more {
+  font-size: 14px;
+  color: #333;
+  margin-left: auto;
+}
+
+/* ============ 分类图标网格 ============ */
+.jx-category-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);  /* 每行 5 个 */
+  gap: 6px 0;
+  padding: 14px 8px 10px;
+}
+
+.cat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cat-item img {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+
+.cat-item p {
+  font-size: 12px;
+  color: #333;
+  margin-top: 6px;
+}
+
+/* ============ 商品卡片列表 ============ */
+.product-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;     /* 两列布局 */
+  gap: 10px;
+  padding: 10px 12px;
+}
+
+.jx-product-card {
+  background-color: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #f0f0f0;
+}
+
+.product-img-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;               /* 正方形图片 */
+  overflow: hidden;
+}
+
+.product-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 包邮标签 */
+.tag-baoyou {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  background-color: #ffd21e;
+  color: #111;
+  font-size: 10px;
+  font-weight: bold;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.tag-baoyou.small {
+  position: static;
+  display: inline-block;
+  margin: 8px 8px 0;
+}
+
+/* 距离标签 */
+.location-tag {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  color: #fff;
+  font-size: 11px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.product-info {
+  padding: 0 8px 10px;
+}
+
+.product-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #111;
+  margin-top: 6px;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.product-desc {
+  font-size: 11px;
+  color: #999;
+  margin-top: 4px;
+}
+
+.product-price {
+  font-size: 18px;
+  font-weight: 900;
+  color: #ff4400;
+  margin-top: 6px;
+}
+
+.want-count {
+  font-size: 11px;
+  color: #999;
+  font-weight: normal;
+}
+
+.product-seller {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  font-size: 11px;
+  color: #666;
+}
+
+.star {
+  color: #ffb300;
+  font-size: 10px;
+}
+
+.product-tags {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.tag-zan {
+  background-color: #ff4400;
+  color: #fff;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 8px;
+}
+
+.tag-shop {
+  background-color: #fff0e6;
+  color: #ff4400;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 8px;
+}
+
+.original-price {
+  font-size: 12px;
+  color: #ff4400;
+  font-weight: bold;
+  margin-top: 6px;
+}
+
+.price-badge {
+  display: inline-block;
+  margin-top: 6px;
+  background: linear-gradient(90deg, #ff7a18, #ff4400);
+  color: #fff;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+/* ============================================================
+   发布页 publish.html（原 xianyu.html）
+   注意：.card 在发布页与我的页样式不同，已用容器类作用域区分
+   ============================================================ */
+
+/* ============ 顶部标题区 ============ */
+.top-area {
+  /* 顶部黄色渐变，向下过渡到白色 */
+  background: linear-gradient(180deg, #ffe843 0%, #fffbe0 45%, #ffffff 100%);
+  margin: 0 -20px;                    /* 抵消 .jx-page-publish 的左右内边距，让渐变铺满 */
+  padding: 60px 20px 80px;
+}
+
+.main-title {
+  font-size: 38px;
+  font-weight: 900;
+  color: #111111;
+  letter-spacing: 2px;
+}
+
+.sub-title {
+  display: inline-block;              /* 让背景色只包住文字 */
+  margin-top: 10px;
+  padding: 4px 10px;
+  font-size: 15px;
+  font-weight: bold;
+  color: #333333;
+  background: linear-gradient(90deg, #ffe843, #fff59d);
+  border-radius: 4px;
+}
+
+/* ============ 区域标题（自己卖 / 平台卖） ============ */
+.sell-section {
+  margin-top: 28px;
+}
+
+.section-title {
+  font-size: 22px;
+  font-weight: 900;
+  color: #111111;
+  margin-bottom: 14px;
+}
+
+/* ============ 卡片通用样式（仅发布页作用域） ============ */
+.jx-page-publish .card {
+  display: flex;                      /* 图标和文字横向排列 */
+  align-items: center;                /* 垂直居中 */
+  padding: 18px 16px;
+  border-radius: 14px;
+  margin-bottom: 12px;
+}
+
+/* 黄色卡片（发闲置） */
+.jx-card-yellow {
+  background: linear-gradient(135deg, #fffbe0, #fff3b0);
+}
+
+/* 灰色卡片（一键转卖 / 发服务 / 闲鱼回收） */
+.card-gray {
+  background-color: #f5f5f5;
+}
+
+/* 左右两个半宽卡片 */
+.card-row {
+  display: flex;
+  gap: 12px;                          /* 两个卡片之间的间距 */
+}
+
+.card-half {
+  flex: 1;                            /* 两个卡片平分一行 */
+}
+
+/* 卡片图标 */
+.card-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  margin-right: 12px;
+  flex-shrink: 0;                     /* 图标不被压缩 */
+  /* 图标素材是白底图，用正片叠底让白色融入卡片背景 */
+  mix-blend-mode: multiply;
+}
+
+/* 卡片文字 */
+.card-name {
+  font-size: 17px;
+  font-weight: bold;
+  color: #111111;
+  margin-bottom: 4px;
+}
+
+.card-desc {
+  font-size: 12px;
+  color: #999999;
+}
+
+/* ============ 底部关闭按钮 ============ */
+.jx-close-btn {
+  position: fixed;                    /* 固定在屏幕底部 */
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);        /* 水平居中 */
+  width: 48px;
+  height: 48px;
+  cursor: pointer;
+}
+
+.jx-close-btn img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;                 /* 裁成圆形 */
+  /* 白底关闭图标融入页面背景 */
+  mix-blend-mode: multiply;
+}
+
+/* ============================================================
+   我的页 profile.html（原 xianyu2.html）
+   ============================================================ */
+
+/* 通用小箭头 */
+.arrow {
+  color: #999999;
+  font-weight: normal;
+}
+
+/* ============ 顶部个人信息区 ============ */
+.profile {
+  display: flex;
+  align-items: center;
+  padding: 8px 0 16px;
+}
+
+.avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;                /* 圆角方形头像 */
+  margin-right: 12px;
+  /* 白底素材图融入页面背景 */
+  mix-blend-mode: multiply;
+}
+
+.profile-info {
+  flex: 1;                            /* 占满中间，把右侧图标挤到最右 */
+}
+
+.nickname {
+  font-size: 19px;
+  font-weight: bold;
+  color: #111111;
+  margin-bottom: 6px;
+}
+
+.yulizhi {
+  font-size: 12px;
+  color: #666666;
+}
+
+/* 右上角 帮助与客服 / 设置 */
+.profile-links {
+  display: flex;
+  gap: 18px;
+}
+
+.link-item {
+  text-align: center;
+}
+
+/* 帮助与客服图标：和「设置」齿轮统一大小与色调 */
+.link-item img {
+  width: 26px;
+  height: 26px;
+  display: block;
+  margin: 0 auto;
+  filter: grayscale(100%);            /* 去色，和齿轮颜色一致 */
+}
+
+/* 设置齿轮：用字符绘制，统一和帮助图标一样大 */
+.gear-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  font-size: 26px;
+  line-height: 1;
+  color: #222222;
+}
+
+.link-item p {
+  font-size: 10px;
+  color: #333333;
+  margin-top: 2px;
+}
+
+/* ============ 开通专属等级横幅 ============ */
+.vip-banner {
+  position: relative;
+  background: linear-gradient(90deg, #ffd21e, #ffe45c);
+  border-radius: 12px;
+  padding: 18px 16px;
+  overflow: hidden;                   /* 让小鱼图案被圆角裁切 */
+}
+
+.banner-title {
+  font-size: 17px;
+  font-weight: 900;
+  color: #111111;
+  margin-bottom: 8px;
+}
+
+.banner-desc {
+  font-size: 13px;
+  font-weight: bold;
+  color: #5a4a00;
+}
+
+/* 右侧小黄鱼图案 */
+.banner-fish {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);        /* 垂直居中 */
+  height: 85px;
+  width: 130px;
+  object-fit: cover;                  /* 裁掉图片右边多余部分 */
+  object-position: left center;
+}
+
+/* ============ 白色通用卡片（仅我的页作用域） ============ */
+.jx-page-profile .card {
+  background-color: #ffffff;
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 12px;
+}
+
+.card-title {
+  font-size: 17px;
+  font-weight: 900;
+  color: #111111;
+}
+
+/* ============ 数据统计卡片 ============ */
+.stats-card {
+  display: flex;
+}
+
+.stat-item {
+  flex: 1;                            /* 四项平分一行 */
+  text-align: center;
+}
+
+.stat-num {
+  font-size: 24px;
+  font-weight: 900;
+  color: #111111;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: #333333;
+  margin-top: 4px;
+}
+
+/* ============ 我的交易 ============ */
+.trade-row {
+  display: flex;
+  margin-top: 14px;
+}
+
+.trade-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;         /* 图标在上、文字在下 */
+  align-items: center;
+}
+
+/* 图标裁切框：只显示素材图中间的图标部分 */
+.jx-trade-icon {
+  width: 48px;
+  height: 48px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.jx-trade-icon img {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);   /* 水平居中 */
+  width: 176px;
+  top: -137px;
+}
+
+/* 「我可卖的」¥ 图标位置和大小略有不同，单独微调并去色统一色调 */
+.jx-trade-icon-ke img {
+  width: 205px;
+  top: -175px;
+  filter: grayscale(100%);
+}
+
+/* 文字标签：用 HTML 写，保证四个标签基线完全对齐 */
+.trade-label {
+  font-size: 12px;
+  color: #111111;
+  margin-top: 8px;
+}
+
+/* ============ 闲鱼回收卡片 ============ */
+.recycle-head {
+  display: flex;
+  align-items: baseline;              /* 标题和小字底部对齐 */
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.recycle-sub {
+  font-size: 12px;
+  color: #999999;
+}
+
+.recycle-body {
+  display: flex;
+}
+
+.recycle-left,
+.recycle-right {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* 中间的分隔线 */
+.recycle-right {
+  border-left: 1px solid #f0f0f0;
+  padding-left: 14px;
+}
+
+.phone-thumb {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+}
+
+.phone-thumb img {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  mix-blend-mode: multiply;
+}
+
+/* 「热门」小角标 */
+.hot-badge {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  background-color: #333333;
+  color: #ffffff;
+  font-size: 9px;
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+.phone-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #111111;
+  margin-bottom: 6px;
+  white-space: nowrap;                /* 不换行，避免箭头掉到第二行 */
+}
+
+.phone-price {
+  font-size: 12px;
+  color: #999999;
+}
+
+/* 橙色价格 */
+.price {
+  font-size: 19px;
+  font-weight: 900;
+  color: #ff4400;
+}
+
+.pinlei-img {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  mix-blend-mode: multiply;
+}
+
+.pinlei-num {
+  font-size: 19px;
+  font-weight: 900;
+  color: #111111;
+  margin-bottom: 4px;
+}
+
+.pinlei-label {
+  font-size: 12px;
+  color: #999999;
+}
+
+/* ============ 五个圆形功能入口 ============ */
+.entry-row {
+  display: flex;
+  padding: 18px 4px 4px;
+}
+
+.entry-item {
+  flex: 1;
+  text-align: center;
+}
+
+.entry-item p {
+  font-size: 12px;
+  color: #111111;
+  margin-top: 6px;
+}
+
+/* 圆形图标容器：裁切素材图中间的圆形图案 */
+.entry-icon {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto;                     /* 水平居中 */
+  border-radius: 50%;
+  overflow: hidden;
+  position: relative;
+}
+
+.entry-icon img {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);        /* 水平居中 */
+}
+
+/* 每张素材图圆形图案的位置和大小不同，分别微调 */
+.icon-1 img { width: 110px; top: -63px; }
+.icon-2 img { width: 119px; top: -78px; }
+.icon-3 img { width: 215px; top: -185px; }
+.icon-4 img { width: 180px; top: -161px; }
+.icon-5 img { width: 196px; top: -176px; }
+
+/* 小法庭是方形线条图标，不要圆形裁切 */
+.icon-3 {
+  border-radius: 10px;
+}
+
+/* ============ 活动卡片区（网格布局） ============ */
+.promo-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1fr;  /* 左列稍宽 */
+  grid-template-rows: 120px 120px;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.promo-card {
+  position: relative;
+  border-radius: 12px;
+  padding: 12px;
+  overflow: hidden;                   /* 裁切铺满卡片的素材图 */
+}
+
+/* 闲鱼币大卡片占两行 */
+.jx-promo-yellow {
+  grid-row: 1 / 3;
+  background-color: #ffe9a8;
+}
+
+.promo-green  { background-color: #d3f3cd; }
+.promo-purple { background-color: #f3e3ff; padding: 0; }  /* 素材图已含标题，铺满即可 */
+.promo-cream  { background-color: #fdf0d9; }
+.promo-pink   { background-color: #ffe0ec; }
+
+.promo-title {
+  font-size: 15px;
+  font-weight: 900;
+  color: #111111;
+  position: relative;
+  z-index: 1;                         /* 文字显示在素材图上面 */
+}
+
+.promo-desc {
+  font-size: 11px;
+  color: rgba(0, 0, 0, 0.45);
+  margin-top: 4px;
+  position: relative;
+  z-index: 1;
+}
+
+/* 「点击领币」橙色小按钮 */
+.promo-tag {
+  display: inline-block;
+  font-size: 10px;
+  color: #ffffff;
+  background: linear-gradient(90deg, #ff7a18, #ff4400);
+  border-radius: 20px;
+  padding: 2px 8px;
+  vertical-align: middle;
+}
+
+/* 「GO」小按钮 */
+.go-btn {
+  display: inline-block;
+  font-size: 10px;
+  color: #333333;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: 20px;
+  padding: 1px 7px;
+  margin-top: 6px;
+  position: relative;
+  z-index: 1;
+}
+
+/* 卡片内的素材图：绝对定位 + 裁切，只显示图案部分 */
+.promo-art {
+  position: absolute;
+  overflow: hidden;
+}
+
+.promo-art img {
+  position: absolute;
+}
+
+/* 闲鱼币：金币图案铺满整卡 */
+.art-xianyubi {
+  inset: 0;                           /* 铺满整个卡片 */
+}
+
+.art-xianyubi img {
+  width: 294px;
+  left: -70px;
+  top: -170px;
+}
+
+/* 神奇鱼塘：礼物图案放在卡片底部 */
+.art-duihuan {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 78px;
+}
+
+.art-duihuan img {
+  width: 100%;
+  top: -185px;
+}
+
+/* 闲鱼游戏：素材图本身带标题按钮，铺满整卡 */
+.art-youxi {
+  inset: 0;
+}
+
+.art-youxi img {
+  width: 183px;
+  left: -24px;
+  top: -118px;
+}
+
+/* 现金签到：小红包放在右下角 */
+.art-hongbao {
+  right: 6px;
+  bottom: 6px;
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
+}
+
+.art-hongbao img {
+  width: 150px;
+  left: 50%;
+  transform: translateX(-50%);
+  top: -118px;
+}
+
+/* ============================================================
+   消息页 xiaoxi.html（SVG 导航版）
+   ============================================================ */
+
+/* ============ 顶部标题栏 ============ */
+.jx530-topbar {
+  padding: 14px 16px;
+  background: linear-gradient(180deg, #ffe27a 0%, #ffd21e 100%);
+}
+
+.jx530-topbar h1 {
+  font-size: 19px;
+  color: #333;
+}
+
+/* ============ 消息列表 ============ */
+.jx530-msglist {
+  padding: 12px 16px 20px;
+}
+
+.jx530-msg {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #f5f5f5;
+}
+
+/* 消息头像：彩色圆底 + SVG 图标（SVG 大小由宽高控制） */
+.jx530-msg-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.jx530-msg-avatar svg {
+  width: 22px;
+  height: 22px;
+  fill: #fff;                         /* SVG 图标颜色用 fill 控制 */
+}
+
+.jx530-msg-avatar-sys   { background-color: #ffd21e; }
+.jx530-msg-avatar-like  { background-color: #ff7a45; }
+.jx530-msg-avatar-buyer { background-color: #4a90d9; }
+.jx530-msg-avatar-loc   { background-color: #52c41a; }
+.jx530-msg-avatar-home  { background-color: #b37feb; }
+
+.jx530-msg-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.jx530-msg-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.jx530-msg-head h3 {
+  font-size: 14px;
+  color: #333;
+  font-weight: bold;
+}
+
+.jx530-msg-head time {
+  font-size: 11px;
+  color: #bbb;
+  flex-shrink: 0;
+}
+
+.jx530-msg-body p {
+  font-size: 12px;
+  color: #999;
+  margin-top: 4px;
+  white-space: nowrap;                /* 摘要一行，超出省略 */
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ============ AI 交易助理入口卡片（金鑫 24001010530） ============ */
+.jx530_ai_entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  text-decoration: none;
+  background: linear-gradient(135deg, #fff6c9 0%, #ffe27a 100%);
+  border: 1px solid #f0d264;
+  box-shadow: 0 4px 12px rgba(255, 193, 7, 0.18);
+  transition: transform 0.15s ease;
+}
+
+.jx530_ai_entry:hover {
+  transform: translateY(-2px);
+}
+
+.jx530_ai_entry_icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.jx530_ai_entry_text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.jx530_ai_entry_text strong {
+  font-size: 14px;
+  color: #5c4a00;
+  font-weight: bold;
+}
+
+.jx530_ai_entry_text em {
+  font-style: normal;
+  font-size: 11px;
+  color: #8a7420;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.jx530_ai_entry_arrow {
+  font-size: 22px;
+  color: #b28f00;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   同城页 tongcheng.html
+   注意：顶部栏在消息页基础上扩展 flex 布局，用修饰类区分
+   ============================================================ */
+
+/* 同城顶部栏：标题 + 城市徽章两端对齐 */
+.jx530-topbar.jx530-topbar-city {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.jx530-topbar h1 .iconfont {
+  font-size: 20px;
+  margin-right: 6px;
+}
+
+.jx530-city {
+  font-size: 13px;
+  color: #666;
+  background-color: #fff;
+  border-radius: 12px;
+  padding: 3px 12px;
+}
+
+/* ============ 同城分类：四等分横条 ============ */
+.jx530-cats {
+  display: flex;
+  background-color: #fff;
+  padding: 14px 8px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.jx530-cat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: #333;
+  text-decoration: none;
+}
+
+.jx530-cat .iconfont {
+  font-size: 22px;
+  color: #ffd21e;
+}
+
+/* ============ 同城好物列表 ============ */
+.jx530-goods {
+  padding: 12px 16px 20px;
+}
+
+.jx530-goods-title {
+  text-align: center;
+  font-size: 12px;
+  color: #999;
+  margin-bottom: 12px;
+}
+
+.jx530-goods-item {
+  display: flex;
+  gap: 12px;
+  background-color: #fff;
+  border: 1px solid #f0f0f0;
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+.jx530-goods-item img {
+  width: 86px;
+  height: 86px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.jx530-goods-info {
+  flex: 1;
+  min-width: 0;                       /* 允许文字省略 */
+}
+
+.jx530-goods-info h3 {
+  font-size: 14px;
+  font-weight: normal;
+  color: #333;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;              /* 标题只显示一行 */
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.jx530-goods-dist {
+  font-size: 11px;
+  color: #999;
+  margin-top: 6px;
+}
+
+.jx530-goods-dist .iconfont {
+  font-size: 11px;
+  margin-right: 2px;
+}
+
+.jx530-goods-price {
+  font-size: 16px;
+  color: #ff4400;
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+/* ============================================================
+   AI 交易助理页 xiaoxi-ai.html（鱼小智）
+   ============================================================ */
+
+/* ============ 顶部标题栏（闲鱼黄渐变，与消息页同风格） ============ */
+.jx530_topbar {
+  padding: 12px 16px;
+  background: linear-gradient(180deg, #ffe27a 0%, #ffd21e 100%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.jx530_back {
+  font-size: 26px;
+  line-height: 1;
+  color: #333;
+  text-decoration: none;
+  width: 28px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.jx530_topbar_title {
+  flex: 1;
+  min-width: 0;
+}
+
+.jx530_topbar_title h1 {
+  font-size: 17px;
+  color: #333;
+}
+
+.jx530_topbar_title p {
+  font-size: 11px;
+  color: #7a6a1f;
+  margin-top: 2px;
+}
+
+/* 服务状态圆点：绿=已连接后端，黄=本地演示模式，灰=检测中 */
+.jx530_status_dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: #bbb;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55);
+}
+
+.jx530_status_dot.jx530_dot_online { background-color: #34c759; }
+.jx530_status_dot.jx530_dot_demo   { background-color: #ff9500; }
+
+/* ============ 场景切换栏（横向滚动标签） ============ */
+.jx530_scene_bar {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #fff;
+  border-bottom: 1px solid #eee;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.jx530_scene_bar::-webkit-scrollbar { display: none; }
+
+.jx530_scene {
+  flex-shrink: 0;
+  border: 1px solid #e3e3e3;
+  background: #fafafa;
+  color: #666;
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+
+.jx530_scene.jx530_scene_active {
+  background: linear-gradient(135deg, #ffe27a, #ffd21e);
+  border-color: #ffd21e;
+  color: #5c4a00;
+  font-weight: bold;
+}
+
+/* ============ 对话区 ============ */
+.jx530_chat {
+  padding: 14px 14px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* 欢迎卡片 */
+.jx530_welcome {
+  background: #fff;
+  border-radius: 14px;
+  padding: 20px 18px;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+}
+
+.jx530_welcome_icon { font-size: 40px; }
+
+.jx530_welcome h2 {
+  font-size: 17px;
+  margin: 8px 0 6px;
+  color: #333;
+}
+
+.jx530_welcome p {
+  font-size: 13px;
+  color: #888;
+  line-height: 1.7;
+}
+
+.jx530_welcome ul {
+  list-style: none;
+  text-align: left;
+  margin: 12px auto 4px;
+  max-width: 320px;
+}
+
+.jx530_welcome li {
+  font-size: 13px;
+  color: #555;
+  line-height: 2;
+  padding-left: 18px;
+  position: relative;
+}
+
+.jx530_welcome li::before {
+  content: "🐟";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: 11px;
+}
+
+.jx530_welcome_tip {
+  margin-top: 10px !important;
+  font-size: 11px !important;
+  color: #bbb !important;
+}
+
+/* 消息行：AI 左、用户右 */
+.jx530_msg_row {
+  display: flex;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.jx530_msg_row.jx530_msg_user {
+  flex-direction: row-reverse;
+}
+
+.jx530_msg_avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: #fff;
+  font-weight: bold;
+}
+
+.jx530_msg_ai .jx530_msg_avatar {
+  background: linear-gradient(135deg, #ffe27a, #ffb300);
+}
+
+.jx530_msg_user .jx530_msg_avatar {
+  background: linear-gradient(135deg, #4a90d9, #2b6cb0);
+}
+
+.jx530_bubble {
+  max-width: 76%;
+  padding: 10px 13px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  word-break: break-word;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.jx530_msg_ai .jx530_bubble {
+  background: #fff;
+  color: #333;
+  border-top-left-radius: 4px;
+}
+
+.jx530_msg_user .jx530_bubble {
+  background: linear-gradient(135deg, #ffe27a, #ffd21e);
+  color: #4a3a00;
+  border-top-right-radius: 4px;
+}
+
+/* 演示模式标签 */
+.jx530_demo_tag {
+  display: inline-block;
+  font-size: 10px;
+  color: #b26a00;
+  background: #fff3d6;
+  border: 1px solid #ffd21e;
+  border-radius: 6px;
+  padding: 1px 6px;
+  margin-bottom: 6px;
+}
+
+/* AI 正在输入的三点动画 */
+.jx530_typing {
+  display: inline-flex;
+  gap: 5px;
+  padding: 4px 2px;
+}
+
+.jx530_typing span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #c9b45a;
+  animation: jx530_blink 1.2s infinite ease-in-out;
+}
+
+.jx530_typing span:nth-child(2) { animation-delay: 0.2s; }
+.jx530_typing span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes jx530_blink {
+  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-3px); }
+}
+
+/* ============ 快捷提问区 ============ */
+.jx530_quick {
+  display: flex;
+  gap: 8px;
+  padding: 4px 14px 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.jx530_quick::-webkit-scrollbar { display: none; }
+
+.jx530_quick_chip {
+  flex-shrink: 0;
+  border: 1px solid #ffd21e;
+  background: #fffdf0;
+  color: #8a6d1a;
+  font-size: 12px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s;
+}
+
+.jx530_quick_chip:hover { background: #fff6c9; }
+
+/* ============ 输入区（固定在底部导航上方） ============ */
+.jx530_input_bar {
+  position: fixed;
+  bottom: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  background: #fff;
+  border-top: 1px solid #eee;
+  padding: 8px 10px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  z-index: 11;
+}
+
+.jx530_input_bar textarea {
+  flex: 1;
+  border: 1px solid #e3e3e3;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 14px;
+  font-family: inherit;
+  resize: none;
+  max-height: 84px;
+  outline: none;
+  line-height: 1.5;
+}
+
+.jx530_input_bar textarea:focus {
+  border-color: #ffd21e;
+  box-shadow: 0 0 0 3px rgba(255, 210, 30, 0.18);
+}
+
+.jx530_send_btn {
+  border: none;
+  background: linear-gradient(135deg, #ffe27a, #ffd21e);
+  color: #4a3a00;
+  font-weight: bold;
+  font-size: 14px;
+  padding: 9px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: inherit;
+  flex-shrink: 0;
+}
+
+.jx530_send_btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.jx530_clear_btn {
+  border: 1px solid #ddd;
+  background: #fff;
+  color: #999;
+  font-size: 12px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: inherit;
+  flex-shrink: 0;
+}
+
+.jx530_clear_btn:hover { color: #ff6b6b; border-color: #ff6b6b; }

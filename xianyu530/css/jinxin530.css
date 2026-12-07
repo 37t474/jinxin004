@@ -71,6 +71,42 @@ body.jx530_body-light { background-color: #f5f5f5; }
   position: relative;
 }
 
+/* ============ 公共样式：iconfont 字体图标（自 fonts/iconfont.css 合并，指导书要求全站只引用本文件） ============ */
+@font-face {
+  font-family: "iconfont";              /* Project id 5246732 */
+  src: url('../fonts/iconfont.woff2?t=1792911052389') format('woff2'),
+       url('../fonts/iconfont.woff?t=1792911052389') format('woff'),
+       url('../fonts/iconfont.ttf?t=1792911052389') format('truetype');
+}
+
+.iconfont {
+  font-family: "iconfont" !important;
+  font-size: 16px;
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-dingwei:before {
+  content: "\e847";
+}
+
+.icon-wode:before {
+  content: "\e60b";
+}
+
+.icon-xiaoxi:before {
+  content: "\e658";
+}
+
+.icon-xianyu-weixuanzhong:before {
+  content: "\e600";
+}
+
+.icon-xianyu-xiangqingguanzhu:before {
+  content: "\e70a";
+}
+
 /* ============ 公共样式：字体图标版底部导航（固定 + flex 五等分） ============ */
 .jx530-tabbar {
   position: fixed;

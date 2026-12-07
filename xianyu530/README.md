@@ -34,19 +34,19 @@ xianyu530/
 ```
 
 ## 运行步骤
-1. **纯前端预览**（批次1 即可看）：
+1. **纯前端预览**（批次1 即可看，网址带 530jx）：在仓库根 `d:\qianduan` 启动
    ```
-   cd xianyu530
    python -m http.server 8022
    ```
-   浏览器打开 `http://localhost:8022/index.html`。
+   浏览器打开 `http://localhost:8022/530jx/xianyu530/index.html`（网址含 530jx）。
 2. **前后端联调**（批次2 后）：先启动 MySQL 并导入 `data/` 下 SQL，再
    ```
    cd xianyu530/backend
    npm install
    npm start
    ```
-   后端监听 8600 端口；AI 助理页在批次6 前暂接旧调试后端（8530），未启动时自动进入演示模式。
+   后端监听 8600 端口，静态站点挂载在 `http://localhost:8600/530jx/` 路径下（网址同样含 530jx）；
+   AI 助理页在批次6 前暂接旧调试后端（8530），未启动时自动进入演示模式。
 
 ## 页面互链
 底部导航五项互链：首页 `index.html` ↔ 同城 `tongcheng.html` ↔ 卖闲置 `publish.html`（中间凸起按钮）

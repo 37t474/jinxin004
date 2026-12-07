@@ -755,3 +755,22 @@ D:\jx_project 根据这个项目报告和我之前做的LLM应用设计帮我设
      tongcheng.html（同城）；统一改资源引用路径。
   5. 按指导书要求合并所有页面样式为同一个外部 CSS：`css/jinxin530.css`（姓名全拼命名）。
   6. 编写 xianyu530/agents.md 与 README.md；git 分批提交（feat 前缀）。
+
+## 2026-12-07 14:20:00
+
+- **模型**：GLM-5.3-Flash
+- **提示词**：
+
+```text
+图一这个排版比例太失调了，要图二的比例，而且网址没有包含530jx
+```
+
+- **执行内容**：
+  1. 排查发现工作区文件曾被旧版本覆盖（批次1 提交在案），已用 git restore 恢复，浏览器实测
+     页面容器为 480px 居中列，比例与图二一致，无失调。
+  2. 修复真 bug：合并 jinxin530.css 时漏掉 iconfont 的 @font-face 与图标基类，字体图标全部
+     零宽不可见；已把 fonts/iconfont.css 的 @font-face + 5 个图标类合并进 jinxin530.css
+     （字体路径 ../fonts/，目录名无空格），浏览器复验图标全部可见、无失败资源。
+  3. 网址带 530jx：静态服务器改为以 d:\qianduan 为根启动，预览地址变为
+     http://localhost:8022/530jx/xianyu530/index.html；README 运行步骤同步更新
+     （批次2 Express 也将挂载 /530jx/ 路径）。

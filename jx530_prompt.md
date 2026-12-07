@@ -736,3 +736,22 @@ D:\jx_project 根据这个项目报告和我之前做的LLM应用设计帮我设
 - **执行内容**：比对 530jx 全部 37 个 html 与 index 目录，补录 12 个未收录页面：闲鱼APP 五页（卖闲置/我的/首页/消息/同城）、iconfont-1~4、JS 内部对象、学生成绩分析面板、触摸任务分页（手势卡片/图片查看器/摇一摇）、AI 提示词记录页面。
 
 补充：首次比对遗漏 layout004.html（网页整体布局），已补录进目录。
+
+## 2026-12-07 10:30:00
+
+- **模型**：GLM-5.3-Flash
+- **提示词**：
+
+```text
+我的三级项目是我之前做的闲鱼app项目的整合和延申（包括xianyu,xianyu2,xianyu3,xiaoxi,xiaoxi-ai），帮我完成这个三级项目，分批次完成，分成几个批次，完成一个批次我确认好之后再继续制作。
+```
+
+- **执行内容**（批次1 · 项目基建与页面迁移）：
+  1. 新建独立项目目录 `xianyu530/`（自包含子目录，归属 jinxin004 仓库）。
+  2. 目录结构：css/、js/、images/、fonts/、backend/、data/。
+  3. 素材迁移：`img/` → `images/`，`font xianyu/` → `fonts/`（消除目录名空格）。
+  4. 页面迁移：index.html←xianyu3（首页）、publish.html←xianyu（卖闲置）、
+     profile.html←xianyu2（我的）、xiaoxi.html（消息）、xiaoxi-ai.html（AI助理）、
+     tongcheng.html（同城）；统一改资源引用路径。
+  5. 按指导书要求合并所有页面样式为同一个外部 CSS：`css/jinxin530.css`（姓名全拼命名）。
+  6. 编写 xianyu530/agents.md 与 README.md；git 分批提交（feat 前缀）。

@@ -52,7 +52,7 @@ xianyu530/
    npm start
    ```
    后端监听 8600 端口，静态站点挂载在 `http://localhost:8600/530jx/` 路径下（网址同样含 530jx）；
-   AI 助理页在批次6 前暂接旧调试后端（8530），未启动时自动进入演示模式。
+   AI 助理页批次6 起同源调用 `/api/jx530_ai_chat`（大模型密钥仅存 backend/.env），未启动后端时自动演示模式。
 
 ## 页面互链
 底部导航五项互链：首页 `index.html` ↔ 同城 `tongcheng.html` ↔ 卖闲置 `publish.html`（中间凸起按钮）
@@ -69,5 +69,5 @@ xianyu530/
 3. 前台补全：list 列表页、detail 详情页（URL 传参 id）、search 搜索页、首页接口驱动
 4. 登录注册（正则校验、JWT token 保持、bcrypt 密码加密）+ 个人中心对接（已完成）
 5. 后台管理：3 实体 CRUD + 搜索分页 + 未登录拦截 + ECharts 仪表盘（已完成）
-6. LLM 集成收尾、无 CDN 自查、兼容性测试、发布
+6. LLM 集成（/api/jx530_ai_chat 同源转发，Key 仅存后端）+ 无 CDN 自查（已完成）
 7. 文档三件套（提示词记录/接口文档/数据库文档）+ 演示视频 + 项目报告

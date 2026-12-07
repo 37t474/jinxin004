@@ -5,16 +5,16 @@
  * 功能简介：
  *   1. 五个场景各配一套 system 提示词（角色设定+任务约束+少样本示例，提示词工程）
  *   2. 多轮对话：维护 messages 上下文（Token 预算裁剪最近 12 条），localStorage 持久化
- *   3. 真实模式调用 jx_project 后端 http://localhost:8530/api/jx530_ai_chat（Key 仅存后端）
- *   4. 后端不可达/超时时自动降级为本地规则引擎「演示模式」，输出结构与真实模式一致，页面永不白屏
+ *   3. 真实模式调用本项目后端 /api/jx530_ai_chat（同源，Key 仅存后端 .env，批次6 起）
+ *   4. 后端不可达/超时/未配置密钥时自动降级为本地规则引擎「演示模式」，输出结构与真实模式一致，页面永不白屏
  *   5. 所有请求与响应 console.log 留证（实验指导书取证要求）
  */
 
 (function () {
   'use strict';
 
-  // 功能名称：jx530_API_BASE —— 后端中间层地址（jx_project，Express 端口 8530）
-  var jx530_API_BASE = 'http://localhost:8530';
+  // 功能名称：jx530_API_BASE —— 后端地址（批次6 起同源：Express 静态站点与接口同在 8600）
+  var jx530_API_BASE = '';
   var jx530_STORE_KEY = 'jx530_xiaoxi_ai_store_v1';
   var jx530_MAX_HISTORY = 12;          // 单次请求携带的最大上下文条数（Token 预算控制）
 
@@ -50,7 +50,8 @@
   // 功能名称：jx530_state —— 页面状态（当前场景、对话历史、在线模式、加载锁）
   var jx530_state = {
     scene: 'chat',
-    online: null,                 // null=检测中 true=后端在线 false=演示模式
+    online: null,                 // null=检测中 true=大模型在线 false=演示模式
+    llmMissing: false,            // 后端在线但未配置大模型密钥
     sending: false,
     history: []                   // [{ role:'user'|'assistant', content, demo }]
   };
@@ -96,14 +97,17 @@
 
   // ============ 服务连通性检测 ============
 
-  // 功能名称：jx530_checkServer —— 探测 8530 后端健康检查接口，8 秒超时判定在线/演示模式
+  // 功能名称：jx530_checkServer —— 探测本项目后端健康检查接口，据 llm_configured 判定真实/演示模式
   async function jx530_checkServer() {
     var controller = new AbortController();
     var timer = setTimeout(function () { controller.abort(); }, 8000);
     try {
       var resp = await fetch(jx530_API_BASE + '/api/jx530_health', { signal: controller.signal });
       clearTimeout(timer);
-      jx530_state.online = resp.ok;
+      // 批次6：后端在线且已配置大模型密钥才算真实模式，否则降级演示模式
+      var data = await resp.json();
+      jx530_state.online = resp.ok && data.code === 0 && data.data && data.data.llm_configured === true;
+      jx530_state.llmMissing = resp.ok && data.code === 0 && data.data && data.data.llm_configured === false;
     } catch (e) {
       clearTimeout(timer);
       jx530_state.online = false;
@@ -119,10 +123,12 @@
       jx530_dom.statusText.textContent = '正在检测服务…';
     } else if (jx530_state.online) {
       jx530_dom.statusDot.className = 'jx530_status_dot jx530_dot_online';
-      jx530_dom.statusText.textContent = '已连接本地 AI 服务（8530）';
+      jx530_dom.statusText.textContent = '已连接后端 AI 服务（大模型在线）';
     } else {
       jx530_dom.statusDot.className = 'jx530_status_dot jx530_dot_demo';
-      jx530_dom.statusText.textContent = '演示模式（规则引擎，启动 8530 后端可体验真实大模型）';
+      jx530_dom.statusText.textContent = jx530_state.llmMissing
+        ? '后端在线但未配置大模型密钥，当前为演示模式'
+        : '演示模式（规则引擎，启动本项目后端可体验真实大模型）';
     }
   }
 
@@ -226,7 +232,7 @@
     var data = await resp.json();
     console.log('[鱼小智] 后端返回：', data);
     if (data.code !== 0 || !data.data || !data.data.jx_reply) {
-      throw new Error(data.msg || '后端返回结构异常');
+      throw new Error(data.message || '后端返回结构异常');
     }
     return data.data.jx_reply;
   }
@@ -280,7 +286,7 @@
     if (/曝光|流量|没人看/.test(text)) {
       return '提升曝光的小技巧：\n1️⃣ 标题堆满搜索关键词（品牌+型号+成色）\n2️⃣ 首图用白底实拍、光线充足\n3️⃣ 每天点“擦亮”，上新时段选晚上 8-10 点\n4️⃣ 定价略低于同款均价，更容易进搜索前排';
     }
-    return '我是鱼小智🐟 目前处于演示模式，能回答交易防骗、曝光技巧类通用问题。启动本地 8530 后端后，我就能调用大模型回答你的具体问题啦～';
+    return '我是鱼小智🐟 目前处于演示模式，能回答交易防骗、曝光技巧类通用问题。启动本项目后端（npm start）并配置大模型密钥后，我就能调用大模型回答你的具体问题啦～';
   }
 
   // ============ 发送主流程 ============

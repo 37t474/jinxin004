@@ -13,6 +13,7 @@ const jx530_path = require('path');
 const jx530_mysql = require('mysql2/promise');
 const jx530_bcrypt = require('bcryptjs');        // 批次4：密码加密（加分项）
 const jx530_jwt = require('jsonwebtoken');       // 批次4：登录 token 签发与校验
+const jx530_ai = require('./models/jx530_ai_model'); // 批次6：大模型转发（密钥仅存后端）
 
 const jx530_app = jx530_express();
 const jx530_port = process.env.PORT || 8600;
@@ -140,12 +141,43 @@ jx530_app.get('/api/jx530_goods/:id', jx530_getGoodsById);
 async function jx530_health(jx530_req, jx530_res) {
   try {
     await jx530_pool.query('SELECT 1');
-    jx530_ok(jx530_res, { service: 'jx530-xianyu-backend', db: 'connected' });
+    jx530_ok(jx530_res, {
+      service: 'jx530-xianyu-backend',
+      db: 'connected',
+      llm_configured: jx530_ai.jx530_llm_configured()   // 批次6：前端据此显示真实/演示模式
+    });
   } catch (jx530_err) {
     jx530_fail(jx530_res, `数据库连接失败：${jx530_err.message}`);
   }
 }
 jx530_app.get('/api/jx530_health', jx530_health);
+
+// ============================================================
+// 接口十八：POST /api/jx530_ai_chat —— LLM 对话转发（批次6，密钥仅存后端）
+// 请求体：{ jx_messages: [{role,content}...], jx_platform?: 'qiniu'|'siliconflow' }
+// 响应 data：{ jx_reply: '模型回复文本' }
+// ============================================================
+// 功能名称：jx530_aiChat —— AI 对话接口：校验消息数组后转发大模型，统一响应包装
+async function jx530_aiChat(jx530_req, jx530_res) {
+  try {
+    const jx530_messages = jx530_req.body.jx_messages;
+    if (!Array.isArray(jx530_messages) || jx530_messages.length === 0 ||
+        jx530_messages.some(m => !m || typeof m.content !== 'string')) {
+      return jx530_fail(jx530_res, 'jx_messages 需为非空的消息数组');
+    }
+    // 限制上下文长度，防止请求体过大
+    if (jx530_messages.length > 40) {
+      return jx530_fail(jx530_res, '对话上下文过长（最多 40 条）');
+    }
+    const jx530_reply = await jx530_ai.jx530_chat_completion(
+      jx530_messages, jx530_req.body.jx_platform
+    );
+    jx530_ok(jx530_res, { jx_reply: jx530_reply });
+  } catch (jx530_err) {
+    jx530_fail(jx530_res, `AI 调用失败：${jx530_err.message}`);
+  }
+}
+jx530_app.post('/api/jx530_ai_chat', jx530_aiChat);
 
 // ============================================================
 // 批次4 公共部分：token 鉴权中间件（个人中心等需登录接口复用）

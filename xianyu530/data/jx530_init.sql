@@ -31,7 +31,7 @@ CREATE TABLE jx530_goods (
   description    TEXT                           COMMENT '商品描述',
   price          DECIMAL(10,2) NOT NULL         COMMENT '售价（元）',
   original_price DECIMAL(10,2) DEFAULT NULL     COMMENT '原价（元）',
-  category       VARCHAR(30)  NOT NULL          COMMENT '分类：数码/家电/图书/服饰/其他',
+  category       VARCHAR(30)  NOT NULL          COMMENT '分类：数码/其他（与列表页筛选标签一致）',
   image          VARCHAR(255) NOT NULL          COMMENT '商品图（本站本地 images/ 路径）',
   seller_id      INT          NOT NULL          COMMENT '卖家ID（关联 jx530_users.id）',
   location       VARCHAR(100) DEFAULT '校内'    COMMENT '发货地/距离描述',

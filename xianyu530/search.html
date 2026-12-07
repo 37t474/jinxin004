@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!--
+  项目：高级网页设计I 三级项目 - 闲鱼二手交易网站 · 搜索页
+  功能名称：search.html —— 搜索页
+  功能简介：关键词搜索（支持首页搜索栏 ?keyword= 带入），热门关键词一键搜索，
+            调用 GET /api/jx530_goods?keyword= 渲染结果，卡片点击进详情页
+  作者：金鑫 24001010530  班级：计算机24005
+  建立时间：2026-12-07  使用模型：GLM-5.3-Flash
+  样式说明：全站统一引用外部样式表 css/jinxin530.css（姓名全拼命名）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>闲鱼 - 搜索</title>
+  <link rel="stylesheet" href="css/jinxin530.css">
+</head>
+<body class="jx530_body-light">
+
+  <!-- 整个手机页面容器 -->
+  <div class="jx530-page">
+
+    <!-- ============ 顶部大搜索框 ============ -->
+    <header class="jx530-search-hero">
+      <a class="jx530-list-back" href="index.html">‹</a>
+      <input type="text" class="jx530-search-input" id="jx530_search_input"
+             placeholder="输入关键词，回车或点搜索" maxlength="50">
+      <button type="button" class="jx530-search-btn" id="jx530_search_btn">搜索</button>
+    </header>
+
+    <!-- ============ 热门搜索（JS 渲染，点击即搜） ============ -->
+    <section class="jx530-hot">
+      <p class="jx530-hot-title">热门搜索</p>
+      <div class="jx530-hot-keys" id="jx530_hot_keys"></div>
+    </section>
+
+    <!-- ============ 结果统计与结果列表（JS 渲染） ============ -->
+    <p class="jx530-result-tip" id="jx530_result_tip">输入关键词开始搜索</p>
+    <main class="jx530-goods" id="jx530_search_result"></main>
+
+    <!-- ============ 底部导航栏（首页高亮） ============ -->
+    <nav class="jx530-tabbar">
+      <a class="jx530-tab jx530-tab-active" href="index.html">
+        <span class="iconfont icon-xianyu-weixuanzhong"></span>
+        <span class="jx530-tab-label">首页</span>
+      </a>
+      <a class="jx530-tab" href="tongcheng.html">
+        <span class="iconfont icon-dingwei"></span>
+        <span class="jx530-tab-label">同城</span>
+      </a>
+      <a class="jx530-tab" href="publish.html">
+        <span class="jx530-tab-center"><span class="iconfont icon-xianyu-xiangqingguanzhu"></span></span>
+        <span class="jx530-tab-label">卖闲置</span>
+      </a>
+      <a class="jx530-tab" href="xiaoxi.html">
+        <span class="iconfont icon-xiaoxi"></span>
+        <span class="jx530-tab-label">消息</span>
+      </a>
+      <a class="jx530-tab" href="profile.html">
+        <span class="iconfont icon-wode"></span>
+        <span class="jx530-tab-label">我的</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <!-- 共享渲染组件 + 搜索页逻辑 -->
+  <script src="js/jx530_goods_view.js"></script>
+  <script src="js/jx530_search.js"></script>
+</body>
+</html>

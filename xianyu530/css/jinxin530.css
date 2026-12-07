@@ -1739,3 +1739,348 @@ body.jx530_body-light { background-color: #f5f5f5; }
 }
 
 .jx530_clear_btn:hover { color: #ff6b6b; border-color: #ff6b6b; }
+
+/* ============================================================
+   列表页 list.html（批次3）：复用 .jx530-page 容器与 .jx530-goods-item 卡片
+   ============================================================ */
+
+/* 列表页顶部：返回 + 搜索入口 */
+.jx530-list-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: linear-gradient(180deg, #ffe27a 0%, #ffd21e 100%);
+}
+
+.jx530-list-back {
+  font-size: 22px;
+  color: #333;
+  text-decoration: none;
+  line-height: 1;
+}
+
+.jx530-list-search {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 13px;
+  color: #999;
+  text-decoration: none;
+}
+
+.jx530-list-search .iconfont {
+  font-size: 16px;
+  color: #bbb;
+}
+
+/* 分类筛选标签条 */
+.jx530-filter-bar {
+  display: flex;
+  gap: 8px;
+  padding: 10px 16px;
+  background: #fff;
+  border-bottom: 1px solid #f0f0f0;
+  overflow-x: auto;
+}
+
+.jx530-filter-item {
+  flex-shrink: 0;
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  color: #666;
+  background: #f5f5f5;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.jx530-filter-item.jx530-filter-active {
+  color: #333;
+  font-weight: bold;
+  background: #ffd21e;
+}
+
+/* 分页导航 */
+.jx530-page-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 16px 0 24px;
+}
+
+.jx530-page-btn {
+  padding: 8px 18px;
+  font-size: 13px;
+  border: 1px solid #ddd;
+  border-radius: 999px;
+  background: #fff;
+  color: #333;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+
+.jx530-page-btn:disabled {
+  color: #bbb;
+  border-color: #eee;
+  cursor: not-allowed;
+}
+
+.jx530-page-btn:not(:disabled):hover {
+  border-color: #ffd21e;
+  background: #fffbe6;
+}
+
+.jx530-page-info {
+  font-size: 13px;
+  color: #999;
+}
+
+/* 空状态提示 */
+.jx530-empty {
+  text-align: center;
+  color: #bbb;
+  font-size: 14px;
+  padding: 60px 0;
+}
+
+/* ============================================================
+   搜索页 search.html（批次3）
+   ============================================================ */
+
+/* 搜索页顶部大搜索框 */
+.jx530-search-hero {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: linear-gradient(180deg, #ffe27a 0%, #ffd21e 100%);
+}
+
+.jx530-search-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: #fff;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 14px;
+  font-family: inherit;
+  color: #333;
+}
+
+.jx530-search-input::placeholder { color: #bbb; }
+
+.jx530-search-btn {
+  border: none;
+  background: #333;
+  color: #ffd21e;
+  font-size: 14px;
+  font-weight: bold;
+  padding: 10px 20px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+  flex-shrink: 0;
+}
+
+/* 热门搜索关键词 */
+.jx530-hot {
+  padding: 14px 16px 4px;
+}
+
+.jx530-hot-title {
+  font-size: 13px;
+  color: #999;
+  margin-bottom: 10px;
+}
+
+.jx530-hot-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.jx530-hot-key {
+  padding: 6px 14px;
+  background: #f5f5f5;
+  border-radius: 999px;
+  font-size: 13px;
+  color: #666;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.jx530-hot-key:hover {
+  background: #ffd21e;
+  color: #333;
+}
+
+/* 搜索结果统计行 */
+.jx530-result-tip {
+  font-size: 12px;
+  color: #999;
+  padding: 12px 16px 0;
+}
+
+/* ============================================================
+   详情页 detail.html（批次3）：URL ?id= 传参 + 接口取数
+   ============================================================ */
+
+/* 大图区 */
+.jx530-detail-img {
+  width: 100%;
+  height: 320px;
+  object-fit: cover;
+  display: block;
+  background: #f0f0f0;
+}
+
+/* 信息区 */
+.jx530-detail-body {
+  padding: 14px 16px 120px;             /* 底部给操作栏留位 */
+}
+
+.jx530-detail-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.jx530-detail-price {
+  font-size: 24px;
+  font-weight: bold;
+  color: #ff4400;
+}
+
+.jx530-detail-origin {
+  font-size: 13px;
+  color: #bbb;
+  text-decoration: line-through;
+}
+
+.jx530-detail-title {
+  font-size: 16px;
+  color: #333;
+  line-height: 1.5;
+  margin-top: 10px;
+}
+
+.jx530-detail-desc {
+  font-size: 14px;
+  color: #666;
+  line-height: 1.8;
+  margin-top: 8px;
+  white-space: pre-wrap;
+}
+
+.jx530-detail-meta {
+  font-size: 12px;
+  color: #999;
+  margin-top: 12px;
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+/* 卖家卡片 */
+.jx530-detail-seller {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 12px;
+  background: #fafafa;
+  border-radius: 10px;
+}
+
+.jx530-detail-seller img {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.jx530-detail-seller-name {
+  font-size: 14px;
+  color: #333;
+  font-weight: bold;
+}
+
+.jx530-detail-seller-sub {
+  font-size: 12px;
+  color: #999;
+  margin-top: 3px;
+}
+
+/* 底部操作栏：想要 + 联系卖家（fixed） */
+.jx530-detail-actions {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  height: 60px;
+  background: #fff;
+  border-top: 1px solid #eee;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  z-index: 10;
+}
+
+.jx530-detail-home {
+  font-size: 12px;
+  color: #666;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.jx530-detail-home .iconfont { font-size: 20px; }
+
+.jx530-btn-want {
+  flex: 1;
+  border: none;
+  background: #fff3d6;
+  color: #b8860b;
+  font-size: 14px;
+  font-weight: bold;
+  padding: 11px 0;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+
+.jx530-btn-want.jx530-wanted {
+  background: #ffd21e;
+  color: #333;
+}
+
+.jx530-btn-contact {
+  flex: 1;
+  border: none;
+  background: linear-gradient(135deg, #ffe27a, #ffd21e);
+  color: #333;
+  font-size: 14px;
+  font-weight: bold;
+  padding: 11px 0;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+  text-decoration: none;
+  text-align: center;
+}

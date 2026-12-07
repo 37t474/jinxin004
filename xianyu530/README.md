@@ -19,18 +19,21 @@
 ## 目录结构
 ```
 xianyu530/
-├── index.html        首页（原 xianyu3.html）
+├── index.html        首页（原 xianyu3.html，商品区接口驱动）
 ├── publish.html      卖闲置发布页（原 xianyu.html）
 ├── profile.html      我的/个人中心（原 xianyu2.html）
 ├── xiaoxi.html       消息页（SVG Symbol 导航版）
 ├── xiaoxi-ai.html    AI 交易助理「鱼小智」（大模型调用）
 ├── tongcheng.html    同城页
+├── list.html         商品列表页（批次3：分类筛选+搜索+分页，接口驱动）
+├── detail.html       商品详情页（批次3：URL ?id= 传参）
+├── search.html       搜索页（批次3：关键词搜索）
 ├── css/              jinxin530.css 全站统一样式
-├── js/               页面脚本（AI 助理逻辑）
+├── js/               页面脚本（列表/详情/搜索/首页渲染 + AI 助理逻辑）
 ├── images/           图片素材（本地）
 ├── fonts/            iconfont 字体 + SVG Symbol（本地）
-├── backend/          Node/Express 后端（批次2）
-└── data/             数据库 SQL 与文档（批次7）
+├── backend/          Node/Express 后端（批次2 起）
+└── data/             数据库 SQL、接口文档与种子数据
 ```
 
 ## 运行步骤

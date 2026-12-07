@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<!--
+  项目：高级网页设计I 三级项目 - 闲鱼二手交易网站 · 商品列表页
+  功能名称：list.html —— 商品列表页
+  功能简介：分类筛选标签 + 分页浏览全部在售商品，数据来自 GET /api/jx530_goods 接口，
+            卡片点击跳转 detail.html?id= 详情页
+  作者：金鑫 24001010530  班级：计算机24005
+  建立时间：2026-12-07  使用模型：GLM-5.3-Flash
+  样式说明：全站统一引用外部样式表 css/jinxin530.css（姓名全拼命名）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>闲鱼 - 商品列表</title>
+  <link rel="stylesheet" href="css/jinxin530.css">
+</head>
+<body class="jx530_body-light">
+
+  <!-- 整个手机页面容器 -->
+  <div class="jx530-page">
+
+    <!-- ============ 顶部：返回 + 搜索入口 ============ -->
+    <header class="jx530-list-topbar">
+      <a class="jx530-list-back" href="index.html">‹</a>
+      <a class="jx530-list-search" href="search.html">
+        <span class="iconfont icon-xianyu-weixuanzhong"></span>
+        搜索你想要的宝贝
+      </a>
+    </header>
+
+    <!-- ============ 分类筛选标签条（JS 渲染，点击切换） ============ -->
+    <section class="jx530-filter-bar" id="jx530_filter_bar"></section>
+
+    <!-- ============ 商品卡片列表（接口驱动渲染） ============ -->
+    <main class="jx530-goods" id="jx530_goods_list">
+      <p class="jx530-empty">加载中…</p>
+    </main>
+
+    <!-- ============ 分页导航 ============ -->
+    <nav class="jx530-page-nav">
+      <button type="button" class="jx530-page-btn" id="jx530_btn_prev">上一页</button>
+      <span class="jx530-page-info" id="jx530_page_info">加载中…</span>
+      <button type="button" class="jx530-page-btn" id="jx530_btn_next">下一页</button>
+    </nav>
+
+    <!-- ============ 底部导航栏（首页高亮） ============ -->
+    <nav class="jx530-tabbar">
+      <a class="jx530-tab jx530-tab-active" href="index.html">
+        <span class="iconfont icon-xianyu-weixuanzhong"></span>
+        <span class="jx530-tab-label">首页</span>
+      </a>
+      <a class="jx530-tab" href="tongcheng.html">
+        <span class="iconfont icon-dingwei"></span>
+        <span class="jx530-tab-label">同城</span>
+      </a>
+      <a class="jx530-tab" href="publish.html">
+        <span class="jx530-tab-center"><span class="iconfont icon-xianyu-xiangqingguanzhu"></span></span>
+        <span class="jx530-tab-label">卖闲置</span>
+      </a>
+      <a class="jx530-tab" href="xiaoxi.html">
+        <span class="iconfont icon-xiaoxi"></span>
+        <span class="jx530-tab-label">消息</span>
+      </a>
+      <a class="jx530-tab" href="profile.html">
+        <span class="iconfont icon-wode"></span>
+        <span class="jx530-tab-label">我的</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <!-- 共享渲染组件 + 列表页逻辑 -->
+  <script src="js/jx530_goods_view.js"></script>
+  <script src="js/jx530_list.js"></script>
+</body>
+</html>

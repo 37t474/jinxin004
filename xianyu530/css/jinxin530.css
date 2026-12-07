@@ -2084,3 +2084,163 @@ body.jx530_body-light { background-color: #f5f5f5; }
   text-decoration: none;
   text-align: center;
 }
+
+/* ============================================================
+   登录/注册页 login.html / register.html（批次4）
+   ============================================================ */
+
+/* 顶栏标题与左右占位（复用 .jx530-list-topbar 的黄色渐变背景） */
+.jx530-auth-title {
+  font-size: 16px;
+  color: #333;
+}
+
+.jx530-topbar-blank {
+  width: 22px;
+  flex-shrink: 0;
+}
+
+/* 品牌区：居中小鱼 logo + 口号 */
+.jx530-auth-brand {
+  text-align: center;
+  padding: 36px 0 10px;
+}
+
+.jx530-auth-logo {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 4px 14px rgba(255, 210, 30, 0.4);
+}
+
+.jx530-auth-slogan {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #999;
+}
+
+/* 表单卡片 */
+.jx530-auth-form {
+  margin: 16px;
+  padding: 20px 18px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+.jx530-auth-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid #f0f0f0;
+  padding: 12px 0;
+}
+
+.jx530-auth-field:last-of-type {
+  border-bottom: none;
+}
+
+.jx530-auth-label {
+  width: 78px;
+  flex-shrink: 0;
+  font-size: 14px;
+  color: #333;
+}
+
+.jx530-auth-req {
+  color: #ff4400;
+  font-style: normal;
+}
+
+.jx530-auth-field input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 14px;
+  font-family: inherit;
+  color: #333;
+  background: transparent;
+}
+
+.jx530-auth-field input::placeholder {
+  color: #c0c0c0;
+  font-size: 13px;
+}
+
+/* 错误提示行（默认空则不占太高） */
+.jx530-auth-error {
+  min-height: 18px;
+  font-size: 12px;
+  color: #ff4400;
+  margin: 8px 0 4px;
+}
+
+/* 提交按钮（闲鱼黄渐变） */
+.jx530-auth-submit {
+  width: 100%;
+  border: none;
+  background: linear-gradient(135deg, #ffe27a, #ffd21e);
+  color: #333;
+  font-size: 16px;
+  font-weight: bold;
+  padding: 12px 0;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+
+.jx530-auth-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* 底部切换链接：去注册 / 去登录 / 逛首页 */
+.jx530-auth-switch {
+  margin-top: 14px;
+  font-size: 13px;
+  color: #999;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.jx530-auth-switch a {
+  color: #b8860b;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.jx530-auth-home {
+  font-weight: normal !important;
+  color: #bbb !important;
+}
+
+/* 个人中心：退出登录按钮（登录态下显示） */
+.jx530-profile-logout {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  border: 1px solid #eee;
+  background: #fff;
+  color: #999;
+  font-size: 14px;
+  padding: 12px 0;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: center;
+}
+
+.jx530-profile-logout:hover {
+  color: #ff4400;
+  border-color: #ff4400;
+}
+
+/* 个人中心：未登录时昵称区的登录引导链接 */
+.jx530-profile-login-link {
+  color: #b8860b;
+  text-decoration: none;
+  font-weight: bold;
+}

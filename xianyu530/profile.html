@@ -2,7 +2,8 @@
 <!--
   项目：高级网页设计I 三级项目 - 闲鱼二手交易网站 · 我的（个人中心）页
   功能名称：profile.html —— 个人中心页（交易管理、活动入口、数据统计）
-  功能简介：由 xianyu2.html 迁移整合而来，后续批次将接入登录态与个人中心接口
+  功能简介：由 xianyu2.html 迁移整合而来；批次4 接入登录态与个人中心接口
+           （未登录显示去登录/注册引导，登录后展示真实昵称/头像/鱼力值/统计）
   学号：24001010530  姓名：金鑫  班级：计算机24005
   建立时间：2026-12-07  使用模型：GLM-5.3-Flash
   样式说明：全站统一引用外部样式表 css/jinxin530.css（姓名全拼命名）
@@ -20,12 +21,17 @@
   <!-- 整个手机页面容器 -->
   <div class="jx-page jx-page-profile">
 
-    <!-- ============ 顶部个人信息区 ============ -->
+    <!-- ============ 顶部个人信息区（批次4：接入登录态与个人中心接口） ============ -->
     <header class="profile">
-      <img class="avatar" src="images/youketouxiang.jpg" alt="头像">
+      <img class="avatar" id="jx530_p_avatar" src="images/youketouxiang.jpg" alt="头像">
       <div class="profile-info">
-        <p class="nickname">昵称未填写 <span class="arrow">&gt;</span></p>
-        <p class="yulizhi">鱼力值 405</p>
+        <p class="nickname" id="jx530_p_nickname">未登录 <span class="arrow">&gt;</span></p>
+        <p class="yulizhi" id="jx530_p_yuli">登录后查看鱼力值</p>
+        <p class="yulizhi" id="jx530_p_guestlink" style="display:none;">
+          <a class="jx530-profile-login-link" href="login.html?redirect=profile.html">去登录</a>
+          /
+          <a class="jx530-profile-login-link" href="register.html">注册</a>
+        </p>
       </div>
       <div class="profile-links">
         <div class="link-item">
@@ -48,19 +54,19 @@
       <img class="banner-fish" src="images/yaoninkaiqizhuanshudengji(yu).jpg" alt="闲鱼 mascot">
     </div>
 
-    <!-- ============ 数据统计卡片 ============ -->
+    <!-- ============ 数据统计卡片（批次4：前两项由个人中心接口返回真实数据） ============ -->
     <div class="card stats-card">
       <div class="stat-item">
-        <p class="stat-num">1</p>
-        <p class="stat-label">我的收藏</p>
+        <p class="stat-num" id="jx530_p_goods">-</p>
+        <p class="stat-label">在售宝贝</p>
       </div>
       <div class="stat-item">
-        <p class="stat-num">0</p>
-        <p class="stat-label">历史浏览</p>
+        <p class="stat-num" id="jx530_p_msgs">-</p>
+        <p class="stat-label">收到消息</p>
       </div>
       <div class="stat-item">
-        <p class="stat-num">0</p>
-        <p class="stat-label">我的关注</p>
+        <p class="stat-num" id="jx530_p_wants">-</p>
+        <p class="stat-label">累计想要</p>
       </div>
       <div class="stat-item">
         <p class="stat-num">0</p>
@@ -175,6 +181,9 @@
       </div>
     </div>
 
+    <!-- ============ 退出登录（批次4：仅登录态显示，脚本控制） ============ -->
+    <button class="jx530-profile-logout" id="jx530_p_logout" style="display:none;">退出登录</button>
+
     <!-- ============ 底部导航栏（iconfont 字体图标版，固定+自适应五等分） ============ -->
     <nav class="jx530-tabbar">
       <a class="jx530-tab" href="index.html">
@@ -201,6 +210,10 @@
     </nav>
 
   </div>
+
+  <!-- 个人中心脚本（批次4）：登录态判断 + 调用个人中心接口填充数据 + 退出登录 -->
+  <script src="js/jx530_auth.js"></script>
+  <script src="js/jx530_profile.js"></script>
 
 </body>
 </html>

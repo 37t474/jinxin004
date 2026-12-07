@@ -17,7 +17,7 @@ DROP TABLE IF EXISTS jx530_users;
 CREATE TABLE jx530_users (
   id          INT AUTO_INCREMENT PRIMARY KEY COMMENT '用户ID',
   username    VARCHAR(50)  NOT NULL UNIQUE  COMMENT '登录账号',
-  password    VARCHAR(100) NOT NULL         COMMENT '密码（批次4 升级 bcrypt 加密）',
+  password    VARCHAR(100) NOT NULL         COMMENT '密码（bcrypt 加密哈希）',
   nickname    VARCHAR(50)  NOT NULL         COMMENT '昵称',
   avatar      VARCHAR(255) DEFAULT NULL     COMMENT '头像图片路径（本站本地 images/ 路径）',
   phone       VARCHAR(20)  DEFAULT NULL     COMMENT '手机号',
@@ -58,11 +58,11 @@ CREATE TABLE jx530_messages (
 -- 种子数据（测试用）
 -- ============================================================
 
--- 用户：3 个（密码统一 123456，批次4 改 bcrypt）
+-- 用户：3 个（密码统一 123456，批次4 已改为 bcrypt 哈希存储，登录接口用 bcrypt.compare 校验）
 INSERT INTO jx530_users (id, username, password, nickname, avatar, phone) VALUES
-(1, 'jinxin',  '123456', '金鑫的小摊', 'images/youketouxiang.jpg', '13800001053'),
-(2, 'xiaobai', '123456', '小白的果冻', 'images/wode.jpg',          '13800001054'),
-(3, 'laowang', '123456', '老王二手数码', 'images/xiaoxi.jpg',       '13800001055');
+(1, 'jinxin',  '$2b$10$gton0jANXEbhrINKLARD/eVzJ83uDk78p9Aemp1cxoLBZgxQr7xhy', '金鑫的小摊', 'images/youketouxiang.jpg', '13800001053'),
+(2, 'xiaobai', '$2b$10$gton0jANXEbhrINKLARD/eVzJ83uDk78p9Aemp1cxoLBZgxQr7xhy', '小白的果冻', 'images/wode.jpg',          '13800001054'),
+(3, 'laowang', '$2b$10$gton0jANXEbhrINKLARD/eVzJ83uDk78p9Aemp1cxoLBZgxQr7xhy', '老王二手数码', 'images/xiaoxi.jpg',       '13800001055');
 
 -- 商品：16 个（分类覆盖 数码/家电/图书/服饰/其他，图片全部本地 images/）
 INSERT INTO jx530_goods (title, description, price, original_price, category, image, seller_id, location, want_count) VALUES

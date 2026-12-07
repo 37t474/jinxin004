@@ -30,6 +30,7 @@ function jx530_renderLogin(jx530_data) {
   document.getElementById('jx530_p_msgs').textContent = jx530_stats.message_count;
   document.getElementById('jx530_p_wants').textContent = jx530_stats.want_total;
   document.getElementById('jx530_p_logout').style.display = '';
+  document.getElementById('jx530_p_admin').style.display = '';   // 批次5：登录后显示后台管理入口
 }
 
 // 功能名称：jx530_handleLogout —— 退出登录：清除本地登录态并刷新回未登录展示

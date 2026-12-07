@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<!--
+  项目：高级网页设计I 三级项目 - 闲鱼二手交易网站 · 后台管理页
+  功能名称：admin.html —— 后台管理（ECharts 仪表盘 + 商品/用户/消息三实体 CRUD）
+  功能简介：批次5 新增。未登录（无 token）自动跳转 login.html?redirect=admin.html 拦截；
+           仪表盘用本地 ECharts（js/echarts.min.js，无 CDN）渲染分类饼图/发布趋势柱状图/
+           想要TOP5条形图；三实体支持搜索+分页+增改删，全部走带鉴权接口。
+  学号：24001010530  姓名：金鑫  班级：计算机24005
+  建立时间：2026-12-07  使用模型：GLM-5.3-Flash
+  样式说明：全站统一引用外部样式表 css/jinxin530.css（姓名全拼命名）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>闲鱼 - 后台管理</title>
+  <!-- 全站统一外部样式表 -->
+  <link rel="stylesheet" href="css/jinxin530.css">
+</head>
+<body class="jx530_body-gray">
+
+  <!-- 后台容器（桌面宽度） -->
+  <div class="jx530-admin">
+
+    <!-- ============ 顶部栏 ============ -->
+    <header class="jx530-admin-topbar">
+      <strong class="jx530-admin-logo">闲鱼后台管理</strong>
+      <span class="jx530-admin-welcome" id="jx530_admin_welcome"></span>
+      <div class="jx530-admin-toplinks">
+        <a href="index.html">返回前台</a>
+        <a href="javascript:;" id="jx530_admin_logout">退出登录</a>
+      </div>
+    </header>
+
+    <!-- ============ 功能 Tab ============ -->
+    <nav class="jx530-admin-tabs">
+      <button class="jx530-admin-tab jx530-admin-tab-active" data-jx530-tab="dashboard">📊 仪表盘</button>
+      <button class="jx530-admin-tab" data-jx530-tab="goods">📦 商品管理</button>
+      <button class="jx530-admin-tab" data-jx530-tab="users">👥 用户管理</button>
+      <button class="jx530-admin-tab" data-jx530-tab="messages">✉️ 消息管理</button>
+    </nav>
+
+    <!-- ============ Tab一：仪表盘（ECharts） ============ -->
+    <section class="jx530-admin-panel" id="jx530_panel_dashboard">
+      <!-- 四个总量指标卡 -->
+      <div class="jx530-admin-kpis">
+        <div class="jx530-admin-kpi"><p class="jx530-admin-kpi-num" id="jx530_kpi_user">-</p><p>用户总数</p></div>
+        <div class="jx530-admin-kpi"><p class="jx530-admin-kpi-num" id="jx530_kpi_onsale">-</p><p>在售商品</p></div>
+        <div class="jx530-admin-kpi"><p class="jx530-admin-kpi-num" id="jx530_kpi_offsale">-</p><p>已下架商品</p></div>
+        <div class="jx530-admin-kpi"><p class="jx530-admin-kpi-num" id="jx530_kpi_msg">-</p><p>消息总数</p></div>
+      </div>
+      <!-- 三张图：分类饼图 / 近7日发布柱状图 / 想要TOP5条形图 -->
+      <div class="jx530-admin-charts">
+        <div class="jx530-admin-chart-card"><h3>商品分类分布</h3><div class="jx530-admin-chart" id="jx530_chart_category"></div></div>
+        <div class="jx530-admin-chart-card"><h3>近 7 日发布趋势</h3><div class="jx530-admin-chart" id="jx530_chart_date"></div></div>
+        <div class="jx530-admin-chart-card jx530-admin-chart-wide"><h3>想要人数 TOP5</h3><div class="jx530-admin-chart" id="jx530_chart_want"></div></div>
+      </div>
+    </section>
+
+    <!-- ============ Tab二：商品管理 ============ -->
+    <section class="jx530-admin-panel" id="jx530_panel_goods" style="display:none;">
+      <div class="jx530-admin-toolbar">
+        <input type="text" class="jx530-admin-search" id="jx530_goods_search" placeholder="搜索商品标题…">
+        <button class="jx530-admin-btn" id="jx530_goods_searchbtn">搜索</button>
+        <button class="jx530-admin-btn jx530-admin-btn-add" id="jx530_goods_addbtn">＋ 新增商品</button>
+      </div>
+      <table class="jx530-admin-table">
+        <thead><tr><th>ID</th><th>图片</th><th>标题</th><th>分类</th><th>价格</th><th>想要</th><th>操作</th></tr></thead>
+        <tbody id="jx530_goods_tbody"></tbody>
+      </table>
+      <div class="jx530-admin-pager">
+        <button class="jx530-page-btn" id="jx530_goods_prev">上一页</button>
+        <span class="jx530-page-info" id="jx530_goods_pagenfo"></span>
+        <button class="jx530-page-btn" id="jx530_goods_next">下一页</button>
+      </div>
+    </section>
+
+    <!-- ============ Tab三：用户管理 ============ -->
+    <section class="jx530-admin-panel" id="jx530_panel_users" style="display:none;">
+      <div class="jx530-admin-toolbar">
+        <input type="text" class="jx530-admin-search" id="jx530_users_search" placeholder="搜索用户名/昵称…">
+        <button class="jx530-admin-btn" id="jx530_users_searchbtn">搜索</button>
+      </div>
+      <table class="jx530-admin-table">
+        <thead><tr><th>ID</th><th>用户名</th><th>昵称</th><th>手机号</th><th>注册时间</th><th>操作</th></tr></thead>
+        <tbody id="jx530_users_tbody"></tbody>
+      </table>
+      <div class="jx530-admin-pager">
+        <button class="jx530-page-btn" id="jx530_users_prev">上一页</button>
+        <span class="jx530-page-info" id="jx530_users_pagenfo"></span>
+        <button class="jx530-page-btn" id="jx530_users_next">下一页</button>
+      </div>
+    </section>
+
+    <!-- ============ Tab四：消息管理 ============ -->
+    <section class="jx530-admin-panel" id="jx530_panel_messages" style="display:none;">
+      <div class="jx530-admin-toolbar">
+        <input type="text" class="jx530-admin-search" id="jx530_msg_search" placeholder="搜索消息内容…">
+        <button class="jx530-admin-btn" id="jx530_msg_searchbtn">搜索</button>
+        <button class="jx530-admin-btn jx530-admin-btn-add" id="jx530_msg_addbtn">✉ 发系统消息</button>
+      </div>
+      <table class="jx530-admin-table">
+        <thead><tr><th>ID</th><th>发送方</th><th>接收方</th><th>内容</th><th>时间</th><th>操作</th></tr></thead>
+        <tbody id="jx530_msg_tbody"></tbody>
+      </table>
+      <div class="jx530-admin-pager">
+        <button class="jx530-page-btn" id="jx530_msg_prev">上一页</button>
+        <span class="jx530-page-info" id="jx530_msg_pagenfo"></span>
+        <button class="jx530-page-btn" id="jx530_msg_next">下一页</button>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ============ 编辑弹层（商品/用户/发消息 三种模式复用） ============ -->
+  <div class="jx530-admin-mask" id="jx530_admin_mask" style="display:none;">
+    <div class="jx530-admin-modal">
+      <h3 class="jx530-admin-modal-title" id="jx530_modal_title"></h3>
+      <div class="jx530-modal-body" id="jx530_modal_body"><!-- 脚本动态填充表单 --></div>
+      <div class="jx530-modal-foot">
+        <button class="jx530-page-btn" id="jx530_modal_cancel">取消</button>
+        <button class="jx530-page-btn" id="jx530_modal_ok" style="background:#ffd21e;border-color:#ffd21e;">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 本地 ECharts（无 CDN）+ 共享组件（escapeHtml）+ 后台脚本 -->
+  <script src="js/echarts.min.js"></script>
+  <script src="js/jx530_goods_view.js"></script>
+  <script src="js/jx530_auth.js"></script>
+  <script src="js/jx530_admin.js"></script>
+
+</body>
+</html>

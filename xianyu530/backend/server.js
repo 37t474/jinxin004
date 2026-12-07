@@ -1,9 +1,9 @@
 /**
  * 功能名称：server.js —— 闲鱼三级项目后端服务入口
  * 功能简介：Express 服务器（端口 8600）：静态站点挂载 /530jx/ 路径（网址带 530jx），
- *           统一响应格式 {code, message, data}；批次2 商品列表/详情/健康检查，
- *           批次3 无后端改动，批次4 注册/登录（bcrypt+JWT）/个人中心（token 鉴权），
- *           后续批次追加消息/收藏/后台管理/LLM 接口。
+ *           统一响应格式 {code, message, data}；批次2 商品接口，批次4 登录注册（bcrypt+JWT），
+ *           批次5 三实体 CRUD + /stats 仪表盘统计（全部 token 鉴权），
+ *           后续批次追加 LLM 接口。
  * 作者：金鑫 24001010530 计算机24005
  * 建立时间：2026-12-07  使用模型：GLM-5.3-Flash
  */
@@ -53,6 +53,7 @@ jx530_app.get('/530jx/', (jx530_req, jx530_res) => {
 // 查询参数：page（默认1）、pageSize（默认8）、category（可选）、keyword（可选）
 // ============================================================
 // 功能名称：jx530_getGoods —— 商品列表接口：按条件查询并分页返回 {list,total,page,pageSize}
+// 后台模式：请求带 all=1 且 Authorization token 合法时包含下架商品（后台管理用）
 async function jx530_getGoods(jx530_req, jx530_res) {
   try {
     const jx530_page = Math.max(1, parseInt(jx530_req.query.page) || 1);
@@ -60,8 +61,19 @@ async function jx530_getGoods(jx530_req, jx530_res) {
     const jx530_category = (jx530_req.query.category || '').trim();
     const jx530_keyword = (jx530_req.query.keyword || '').trim();
 
+    // 校验 all=1 是否携带合法 token，决定是否启用后台模式
+    let jx530_adminMode = false;
+    if (jx530_req.query.all === '1') {
+      const jx530_header = jx530_req.headers.authorization || '';
+      const jx530_token = jx530_header.startsWith('Bearer ') ? jx530_header.slice(7) : '';
+      try {
+        jx530_jwt.verify(jx530_token, jx530_jwt_secret);
+        jx530_adminMode = true;
+      } catch (jx530_e) { /* token 无效按前台处理 */ }
+    }
+
     // 动态拼 WHERE：1=1 占位便于追加条件，参数化查询防注入
-    let jx530_where = ' WHERE g.status = 1';
+    let jx530_where = jx530_adminMode ? ' WHERE 1=1' : ' WHERE g.status = 1';
     const jx530_params = [];
     if (jx530_category) {
       jx530_where += ' AND g.category = ?';
@@ -81,7 +93,7 @@ async function jx530_getGoods(jx530_req, jx530_res) {
     // 当前页数据（联卖家表取昵称）
     const [jx530_list] = await jx530_pool.query(
       `SELECT g.id, g.title, g.description, g.price, g.original_price, g.category,
-              g.image, g.location, g.want_count, g.created_at,
+              g.image, g.location, g.want_count, g.status, g.created_at,
               u.nickname AS seller_nickname
          FROM jx530_goods g
          JOIN jx530_users u ON u.id = g.seller_id
@@ -289,6 +301,320 @@ async function jx530_profile(jx530_req, jx530_res) {
   }
 }
 jx530_app.get('/api/jx530_profile', jx530_auth, jx530_profile);
+
+// ============================================================
+// 接口七：POST /api/jx530_goods —— 发布商品（token 鉴权，发布页提交）
+// ============================================================
+// 功能名称：jx530_addGoods —— 发布商品接口：校验标题/分类/价格后入库，卖家为当前登录用户
+async function jx530_addGoods(jx530_req, jx530_res) {
+  try {
+    const jx530_title = String(jx530_req.body.title || '').trim();
+    const jx530_category = String(jx530_req.body.category || '').trim();
+    const jx530_price = parseFloat(jx530_req.body.price);
+    const jx530_image = String(jx530_req.body.image || 'images/shoumaishangpin1.jpg').trim();
+
+    // 基础校验：标题 2-50 字、价格必须为非负数字、分类限定五类
+    const jx530_cats = ['数码', '家电', '图书', '服饰', '其他'];
+    if (jx530_title.length < 2 || jx530_title.length > 50) {
+      return jx530_fail(jx530_res, '标题需为 2-50 个字');
+    }
+    if (!jx530_cats.includes(jx530_category)) {
+      return jx530_fail(jx530_res, '分类不正确（数码/家电/图书/服饰/其他）');
+    }
+    if (isNaN(jx530_price) || jx530_price < 0) {
+      return jx530_fail(jx530_res, '价格需为不小于 0 的数字');
+    }
+
+    const [jx530_ret] = await jx530_pool.query(
+      `INSERT INTO jx530_goods (title, description, price, original_price, category, image, seller_id, location)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        jx530_title,
+        String(jx530_req.body.description || '').trim(),
+        jx530_price,
+        parseFloat(jx530_req.body.original_price) || null,
+        jx530_category,
+        jx530_image,
+        jx530_req.user.id,
+        String(jx530_req.body.location || '校内').trim() || '校内'
+      ]
+    );
+    jx530_ok(jx530_res, { id: jx530_ret.insertId, title: jx530_title }, '发布成功');
+  } catch (jx530_err) {
+    jx530_fail(jx530_res, `发布失败：${jx530_err.message}`);
+  }
+}
+jx530_app.post('/api/jx530_goods', jx530_auth, jx530_addGoods);
+
+// ============================================================
+// 接口八：PUT /api/jx530_goods/:id —— 修改商品（token 鉴权，后台管理）
+// ============================================================
+// 功能名称：jx530_updateGoods —— 修改商品接口：按 id 更新标题/价格/分类/描述等字段
+async function jx530_updateGoods(jx530_req, jx530_res) {
+  try {
+    const jx530_id = jx530_req.params.id;
+    const [jx530_rows] = await jx530_pool.query('SELECT id FROM jx530_goods WHERE id = ?', [jx530_id]);
+    if (jx530_rows.length === 0) {
+      return jx530_fail(jx530_res, `商品不存在（id=${jx530_id}）`, 404);
+    }
+
+    await jx530_pool.query(
+      `UPDATE jx530_goods SET title = ?, description = ?, price = ?, original_price = ?,
+              category = ?, image = ?, location = ? WHERE id = ?`,
+      [
+        String(jx530_req.body.title || '').trim() || '未命名商品',
+        String(jx530_req.body.description || '').trim(),
+        parseFloat(jx530_req.body.price) || 0,
+        parseFloat(jx530_req.body.original_price) || null,
+        String(jx530_req.body.category || '其他').trim(),
+        String(jx530_req.body.image || 'images/shoumaishangpin1.jpg').trim(),
+        String(jx530_req.body.location || '校内').trim() || '校内',
+        jx530_id
+      ]
+    );
+    jx530_ok(jx530_res, { id: Number(jx530_id) }, '修改成功');
+  } catch (jx530_err) {
+    jx530_fail(jx530_res, `修改失败：${jx530_err.message}`);
+  }
+}
+jx530_app.put('/api/jx530_goods/:id', jx530_auth, jx530_updateGoods);
+
+// ============================================================
+// 接口九：DELETE /api/jx530_goods/:id —— 下架商品（token 鉴权，后台管理，软删除）
+// ============================================================
+// 功能名称：jx530_deleteGoods —— 下架商品接口：置 status=0（软删除，保留数据）
+async function jx530_deleteGoods(jx530_req, jx530_res) {
+  try {
+    const [jx530_ret] = await jx530_pool.query(
+      'UPDATE jx530_goods SET status = 0 WHERE id = ?', [jx530_req.params.id]
+    );
+    if (jx530_ret.affectedRows === 0) {
+      return jx530_fail(jx530_res, `商品不存在（id=${jx530_req.params.id}）`, 404);
+    }
+    jx530_ok(jx530_res, { id: Number(jx530_req.params.id) }, '已下架');
+  } catch (jx530_err) {
+    jx530_fail(jx530_res, `下架失败：${jx530_err.message}`);
+  }
+}
+jx530_app.delete('/api/jx530_goods/:id', jx530_auth, jx530_deleteGoods);
+
+// ============================================================
+// 接口十：GET /api/jx530_users —— 用户列表（token 鉴权，后台管理，搜索+分页）
+// ============================================================
+// 功能名称：jx530_getUsers —— 用户列表接口：keyword 模糊搜用户名/昵称，分页返回，不返回密码
+async function jx530_getUsers(jx530_req, jx530_res) {
+  try {
+    const jx530_page = Math.max(1, parseInt(jx530_req.query.page) || 1);
+    const jx530_pageSize = Math.min(50, Math.max(1, parseInt(jx530_req.query.pageSize) || 8));
+    const jx530_keyword = (jx530_req.query.keyword || '').trim();
+
+    let jx530_where = ' WHERE 1=1';
+    const jx530_params = [];
+    if (jx530_keyword) {
+      jx530_where += ' AND (username LIKE ? OR nickname LIKE ?)';
+      jx530_params.push(`%${jx530_keyword}%`, `%${jx530_keyword}%`);
+    }
+
+    const [jx530_countRows] = await jx530_pool.query(
+      `SELECT COUNT(*) AS total FROM jx530_users${jx530_where}`, jx530_params
+    );
+    const [jx530_list] = await jx530_pool.query(
+      `SELECT id, username, nickname, avatar, phone, created_at
+         FROM jx530_users${jx530_where}
+        ORDER BY id ASC
+        LIMIT ? OFFSET ?`,
+      [...jx530_params, jx530_pageSize, (jx530_page - 1) * jx530_pageSize]
+    );
+    jx530_ok(jx530_res, { list: jx530_list, total: jx530_countRows[0].total, page: jx530_page, pageSize: jx530_pageSize });
+  } catch (jx530_err) {
+    jx530_fail(jx530_res, `用户列表查询失败：${jx530_err.message}`);
+  }
+}
+jx530_app.get('/api/jx530_users', jx530_auth, jx530_getUsers);
+
+// ============================================================
+// 接口十一：PUT /api/jx530_users/:id —— 修改用户昵称/手机号（token 鉴权，后台管理）
+// ============================================================
+// 功能名称：jx530_updateUser —— 修改用户接口：仅更新昵称与手机号（密码不动）
+async function jx530_updateUser(jx530_req, jx530_res) {
+  try {
+    const jx530_id = jx530_req.params.id;
+    const jx530_nickname = String(jx530_req.body.nickname || '').trim();
+    const jx530_phone = String(jx530_req.body.phone || '').trim();
+    if (!jx530_nickname) {
+      return jx530_fail(jx530_res, '昵称不能为空');
+    }
+    if (jx530_phone && !/^1[3-9]\d{9}$/.test(jx530_phone)) {
+      return jx530_fail(jx530_res, '手机号格式不正确（11 位，1 开头）');
+    }
+    const [jx530_ret] = await jx530_pool.query(
+      'UPDATE jx530_users SET nickname = ?, phone = ? WHERE id = ?',
+      [jx530_nickname, jx530_phone || null, jx530_id]
+    );
+    if (jx530_ret.affectedRows === 0) {
+      return jx530_fail(jx530_res, `用户不存在（id=${jx530_id}）`, 404);
+    }
+    jx530_ok(jx530_res, { id: Number(jx530_id) }, '修改成功');
+  } catch (jx530_err) {
+    jx530_fail(jx530_res, `修改失败：${jx530_err.message}`);
+  }
+}
+jx530_app.put('/api/jx530_users/:id', jx530_auth, jx530_updateUser);
+
+// ============================================================
+// 接口十二：DELETE /api/jx530_users/:id —— 删除用户（token 鉴权，后台管理）
+// ============================================================
+// 功能名称：jx530_deleteUser —— 删除用户接口：先删其商品与相关消息（外键约束），再删用户
+async function jx530_deleteUser(jx530_req, jx530_res) {
+  try {
+    const jx530_id = jx530_req.params.id;
+    // 先清关联数据，避免外键约束报错
+    await jx530_pool.query('DELETE FROM jx530_goods WHERE seller_id = ?', [jx530_id]);
+    await jx530_pool.query(
+      'DELETE FROM jx530_messages WHERE from_user_id = ? OR to_user_id = ?', [jx530_id, jx530_id]
+    );
+    const [jx530_ret] = await jx530_pool.query('DELETE FROM jx530_users WHERE id = ?', [jx530_id]);
+    if (jx530_ret.affectedRows === 0) {
+      return jx530_fail(jx530_res, `用户不存在（id=${jx530_id}）`, 404);
+    }
+    jx530_ok(jx530_res, { id: Number(jx530_id) }, '删除成功（其商品与消息一并删除）');
+  } catch (jx530_err) {
+    jx530_fail(jx530_res, `删除失败：${jx530_err.message}`);
+  }
+}
+jx530_app.delete('/api/jx530_users/:id', jx530_auth, jx530_deleteUser);
+
+// ============================================================
+// 接口十三：GET /api/jx530_messages —— 消息列表（token 鉴权，后台管理，搜索+分页）
+// ============================================================
+// 功能名称：jx530_getMessages —— 消息列表接口：keyword 搜内容，联双方昵称，分页返回
+async function jx530_getMessages(jx530_req, jx530_res) {
+  try {
+    const jx530_page = Math.max(1, parseInt(jx530_req.query.page) || 1);
+    const jx530_pageSize = Math.min(50, Math.max(1, parseInt(jx530_req.query.pageSize) || 8));
+    const jx530_keyword = (jx530_req.query.keyword || '').trim();
+
+    let jx530_where = ' WHERE 1=1';
+    const jx530_params = [];
+    if (jx530_keyword) {
+      jx530_where += ' AND m.content LIKE ?';
+      jx530_params.push(`%${jx530_keyword}%`);
+    }
+
+    const [jx530_countRows] = await jx530_pool.query(
+      `SELECT COUNT(*) AS total FROM jx530_messages m${jx530_where}`, jx530_params
+    );
+    const [jx530_list] = await jx530_pool.query(
+      `SELECT m.id, m.content, m.is_read, m.created_at, m.goods_id,
+              u1.nickname AS from_nickname, u2.nickname AS to_nickname
+         FROM jx530_messages m
+         JOIN jx530_users u1 ON u1.id = m.from_user_id
+         JOIN jx530_users u2 ON u2.id = m.to_user_id
+        ${jx530_where}
+        ORDER BY m.created_at DESC, m.id DESC
+        LIMIT ? OFFSET ?`,
+      [...jx530_params, jx530_pageSize, (jx530_page - 1) * jx530_pageSize]
+    );
+    jx530_ok(jx530_res, { list: jx530_list, total: jx530_countRows[0].total, page: jx530_page, pageSize: jx530_pageSize });
+  } catch (jx530_err) {
+    jx530_fail(jx530_res, `消息列表查询失败：${jx530_err.message}`);
+  }
+}
+jx530_app.get('/api/jx530_messages', jx530_auth, jx530_getMessages);
+
+// ============================================================
+// 接口十四：POST /api/jx530_messages —— 发送系统消息（token 鉴权，后台管理）
+// ============================================================
+// 功能名称：jx530_addMessage —— 发送消息接口：后台以系统名义给指定用户发一条消息
+async function jx530_addMessage(jx530_req, jx530_res) {
+  try {
+    const jx530_to = parseInt(jx530_req.body.to_user_id);
+    const jx530_content = String(jx530_req.body.content || '').trim();
+    if (!jx530_to) {
+      return jx530_fail(jx530_res, '请选择接收用户');
+    }
+    if (!jx530_content) {
+      return jx530_fail(jx530_res, '消息内容不能为空');
+    }
+    const [jx530_ret] = await jx530_pool.query(
+      `INSERT INTO jx530_messages (from_user_id, to_user_id, goods_id, content)
+       VALUES (1, ?, NULL, ?)`,      // 发送方固定为 1 号管理员账号
+      [jx530_to, jx530_content]
+    );
+    jx530_ok(jx530_res, { id: jx530_ret.insertId }, '发送成功');
+  } catch (jx530_err) {
+    jx530_fail(jx530_res, `发送失败：${jx530_err.message}`);
+  }
+}
+jx530_app.post('/api/jx530_messages', jx530_auth, jx530_addMessage);
+
+// ============================================================
+// 接口十五：DELETE /api/jx530_messages/:id —— 删除消息（token 鉴权，后台管理）
+// ============================================================
+// 功能名称：jx530_deleteMessage —— 删除消息接口：物理删除一条消息
+async function jx530_deleteMessage(jx530_req, jx530_res) {
+  try {
+    const [jx530_ret] = await jx530_pool.query(
+      'DELETE FROM jx530_messages WHERE id = ?', [jx530_req.params.id]
+    );
+    if (jx530_ret.affectedRows === 0) {
+      return jx530_fail(jx530_res, `消息不存在（id=${jx530_req.params.id}）`, 404);
+    }
+    jx530_ok(jx530_res, { id: Number(jx530_req.params.id) }, '删除成功');
+  } catch (jx530_err) {
+    jx530_fail(jx530_res, `删除失败：${jx530_err.message}`);
+  }
+}
+jx530_app.delete('/api/jx530_messages/:id', jx530_auth, jx530_deleteMessage);
+
+// ============================================================
+// 接口十六：GET /api/jx530_stats —— ECharts 仪表盘统计（token 鉴权，真实聚合数据）
+// 返回：总量指标 + 分类分布（饼图）+ 近7日发布趋势（柱状图）+ 想要人数TOP5（条形图）
+// ============================================================
+// 功能名称：jx530_getStats —— 统计接口：五组 SQL 聚合一次性返回仪表盘全部数据
+async function jx530_getStats(jx530_req, jx530_res) {
+  try {
+    // 总量指标：用户数 / 在售商品数 / 下架商品数 / 消息数
+    const [[jx530_c]] = await jx530_pool.query(`
+      SELECT
+        (SELECT COUNT(*) FROM jx530_users)                              AS user_total,
+        (SELECT COUNT(*) FROM jx530_goods WHERE status = 1)             AS goods_onsale,
+        (SELECT COUNT(*) FROM jx530_goods WHERE status = 0)             AS goods_offsale,
+        (SELECT COUNT(*) FROM jx530_messages)                           AS message_total
+    `);
+
+    // 分类分布（饼图）：各分类在售商品数
+    const [jx530_byCategory] = await jx530_pool.query(
+      `SELECT category, COUNT(*) AS value FROM jx530_goods
+        WHERE status = 1 GROUP BY category ORDER BY value DESC`
+    );
+
+    // 近 7 日发布趋势（柱状图）：按日期统计发布量
+    const [jx530_byDate] = await jx530_pool.query(`
+      SELECT DATE_FORMAT(created_at, '%m-%d') AS day, COUNT(*) AS value
+        FROM jx530_goods
+       WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)
+       GROUP BY day, DATE(created_at)
+       ORDER BY DATE(created_at) ASC
+    `);
+
+    // 想要人数 TOP5（条形图）
+    const [jx530_topWant] = await jx530_pool.query(
+      `SELECT title, want_count AS value FROM jx530_goods
+        WHERE status = 1 ORDER BY want_count DESC LIMIT 5`
+    );
+
+    jx530_ok(jx530_res, {
+      totals: jx530_c,
+      byCategory: jx530_byCategory,
+      byDate: jx530_byDate,
+      topWant: jx530_topWant
+    });
+  } catch (jx530_err) {
+    jx530_fail(jx530_res, `统计查询失败：${jx530_err.message}`);
+  }
+}
+jx530_app.get('/api/jx530_stats', jx530_auth, jx530_getStats);
 
 // ---------- 404 与错误兜底 ----------
 // 功能名称：jx530_notFound —— 未匹配路由统一返回 JSON 404

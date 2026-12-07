@@ -56,6 +56,30 @@ async function jx530_apiPost(jx530_url, jx530_body) {
   return jx530_json.data;
 }
 
+// 功能名称：jx530_apiRequest —— 通用带鉴权请求封装（GET/POST/PUT/DELETE，后台管理用）
+// 返回 data；code=401 自动清登录态并跳登录页（带 redirect 回跳参数）
+async function jx530_apiRequest(jx530_method, jx530_url, jx530_body) {
+  const jx530_opts = {
+    method: jx530_method,
+    headers: { 'Authorization': 'Bearer ' + (jx530_getToken() || '') }
+  };
+  if (jx530_body !== undefined) {
+    jx530_opts.headers['Content-Type'] = 'application/json';
+    jx530_opts.body = JSON.stringify(jx530_body);
+  }
+  const jx530_resp = await fetch(jx530_url, jx530_opts);
+  const jx530_json = await jx530_resp.json();
+  if (jx530_json.code === 401) {
+    jx530_clearLogin();
+    location.href = 'login.html?redirect=' + location.pathname.split('/').pop();
+    throw new Error('请先登录');
+  }
+  if (jx530_json.code !== 0) {
+    throw new Error(jx530_json.message || '接口返回失败');
+  }
+  return jx530_json.data;
+}
+
 // 功能名称：jx530_apiGetAuth —— 封装带 token 鉴权的 GET 请求（个人中心等需登录接口）
 async function jx530_apiGetAuth(jx530_url) {
   const jx530_resp = await fetch(jx530_url, {

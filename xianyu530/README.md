@@ -30,8 +30,9 @@ xianyu530/
 ├── search.html       搜索页（批次3：关键词搜索）
 ├── login.html        登录页（批次4：正则校验+token 保持登录态）
 ├── register.html     注册页（批次4：双重校验，成功后自动登录）
+├── admin.html        后台管理页（批次5：ECharts 仪表盘 + 商品/用户/消息 CRUD）
 ├── css/              jinxin530.css 全站统一样式
-├── js/               页面脚本（列表/详情/搜索/首页渲染 + 登录态共享组件 jx530_auth.js + 登录/注册/个人中心脚本）
+├── js/               页面脚本（含本地 echarts.min.js、登录态共享组件 jx530_auth.js、后台管理脚本）
 ├── images/           图片素材（本地）
 ├── fonts/            iconfont 字体 + SVG Symbol（本地）
 ├── backend/          Node/Express 后端（批次2 起）
@@ -67,6 +68,6 @@ xianyu530/
 2. MySQL 建库 + Express 接口（列表/详情/搜索/登录/注册，统一 `{code,message,data}`）
 3. 前台补全：list 列表页、detail 详情页（URL 传参 id）、search 搜索页、首页接口驱动
 4. 登录注册（正则校验、JWT token 保持、bcrypt 密码加密）+ 个人中心对接（已完成）
-5. 后台管理：3 实体 CRUD + 搜索分页 + 未登录拦截 + ECharts 仪表盘
+5. 后台管理：3 实体 CRUD + 搜索分页 + 未登录拦截 + ECharts 仪表盘（已完成）
 6. LLM 集成收尾、无 CDN 自查、兼容性测试、发布
 7. 文档三件套（提示词记录/接口文档/数据库文档）+ 演示视频 + 项目报告

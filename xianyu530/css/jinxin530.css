@@ -2244,3 +2244,332 @@ body.jx530_body-light { background-color: #f5f5f5; }
   text-decoration: none;
   font-weight: bold;
 }
+
+/* ============================================================
+   后台管理页 admin.html（批次5）：桌面宽度 + 四 Tab + 表格 + 弹层
+   ============================================================ */
+
+/* 后台容器（桌面宽度） */
+.jx530-admin {
+  max-width: 1080px;
+  margin: 0 auto;
+  min-height: 100vh;
+  padding: 0 16px 40px;
+}
+
+/* 顶部栏 */
+.jx530-admin-topbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 4px;
+  border-bottom: 2px solid #ffd21e;
+}
+
+.jx530-admin-logo {
+  font-size: 20px;
+  color: #333;
+}
+
+.jx530-admin-welcome {
+  flex: 1;
+  font-size: 13px;
+  color: #999;
+}
+
+.jx530-admin-toplinks a {
+  font-size: 13px;
+  color: #b8860b;
+  text-decoration: none;
+  margin-left: 14px;
+}
+
+/* 功能 Tab */
+.jx530-admin-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.jx530-admin-tab {
+  border: 1px solid #e5e5e5;
+  background: #fff;
+  color: #666;
+  font-size: 14px;
+  font-family: inherit;
+  padding: 9px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.jx530-admin-tab.jx530-admin-tab-active {
+  background: #ffd21e;
+  border-color: #ffd21e;
+  color: #333;
+  font-weight: bold;
+}
+
+/* 指标卡（仪表盘四卡） */
+.jx530-admin-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.jx530-admin-kpi {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+  font-size: 13px;
+  color: #999;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.jx530-admin-kpi-num {
+  font-size: 26px;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 4px;
+}
+
+/* 图表区：两行布局，前两张半宽、第三张整宽 */
+.jx530-admin-charts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.jx530-admin-chart-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.jx530-admin-chart-card h3 {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 8px;
+}
+
+.jx530-admin-chart-wide {
+  grid-column: 1 / -1;
+}
+
+.jx530-admin-chart {
+  height: 260px;
+}
+
+/* 工具栏：搜索框 + 按钮 */
+.jx530-admin-toolbar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.jx530-admin-search {
+  flex: 1;
+  max-width: 320px;
+  border: 1px solid #e5e5e5;
+  border-radius: 999px;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+}
+
+.jx530-admin-btn {
+  border: 1px solid #e5e5e5;
+  background: #fff;
+  color: #333;
+  font-size: 13px;
+  font-family: inherit;
+  padding: 9px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.jx530-admin-btn-add {
+  background: #ffd21e;
+  border-color: #ffd21e;
+  font-weight: bold;
+}
+
+/* 数据表格 */
+.jx530-admin-table {
+  width: 100%;
+  background: #fff;
+  border-radius: 12px;
+  border-collapse: collapse;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.jx530-admin-table th,
+.jx530-admin-table td {
+  padding: 10px 12px;
+  font-size: 13px;
+  color: #333;
+  text-align: left;
+  border-bottom: 1px solid #f2f2f2;
+}
+
+.jx530-admin-table th {
+  background: #fffbe6;
+  color: #999;
+  font-weight: normal;
+}
+
+.jx530-admin-thumb {
+  width: 46px;
+  height: 46px;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+}
+
+.jx530-admin-td-title {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jx530-admin-off {
+  color: #bbb;
+  font-size: 11px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+/* 行内操作按钮 */
+.jx530-admin-op {
+  border: 1px solid #ffd21e;
+  background: #fffbe6;
+  color: #b8860b;
+  font-size: 12px;
+  font-family: inherit;
+  padding: 5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  margin-right: 6px;
+}
+
+.jx530-admin-op-danger {
+  border-color: #ffc9c9;
+  background: #fff5f5;
+  color: #ff4400;
+}
+
+/* 后台分页 */
+.jx530-admin-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 16px 0;
+}
+
+/* 编辑弹层：遮罩 + 白色卡片 */
+.jx530-admin-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 99;
+}
+
+.jx530-admin-modal {
+  width: min(460px, 92vw);
+  max-height: 86vh;
+  overflow-y: auto;
+  background: #fff;
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+
+.jx530-admin-modal-title {
+  font-size: 16px;
+  color: #333;
+  margin-bottom: 12px;
+}
+
+/* 弹层/发布表单通用字段（后台弹层与发布页共用） */
+.jx530-modal-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid #f0f0f0;
+  padding: 10px 0;
+}
+
+.jx530-modal-field span {
+  width: 70px;
+  flex-shrink: 0;
+  font-size: 13px;
+  color: #333;
+}
+
+.jx530-modal-field input,
+.jx530-modal-field select,
+.jx530-modal-field textarea {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 13px;
+  font-family: inherit;
+  color: #333;
+  background: transparent;
+  resize: vertical;
+}
+
+.jx530-modal-field select {
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  padding: 7px 10px;
+}
+
+.jx530-modal-field textarea {
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  padding: 7px 10px;
+}
+
+.jx530-modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* ============================================================
+   发布表单区 publish.html（批次5）：对接 POST /api/jx530_goods
+   ============================================================ */
+
+.jx530-pub-card {
+  margin: 16px 0;
+  padding: 18px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+}
+
+.jx530-pub-card h2 {
+  font-size: 16px;
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.jx530-pub-tip {
+  font-size: 12px;
+  color: #999;
+  margin-bottom: 8px;
+}
+
+/* 提交按钮复用 .jx530-auth-submit 样式 */

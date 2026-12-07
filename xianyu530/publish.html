@@ -2,7 +2,8 @@
 <!--
   项目：高级网页设计I 三级项目 - 闲鱼二手交易网站 · 卖闲置发布页
   功能名称：publish.html —— 卖闲置发布入口页（发闲置/一键转卖/发服务/回收）
-  功能简介：由 xianyu.html 迁移整合而来，后续批次将接入商品发布接口
+  功能简介：由 xianyu.html 迁移整合而来；批次5 接入商品发布接口（POST /api/jx530_goods，
+           token 鉴权，未登录提交时跳登录页）
   学号：24001010530  姓名：金鑫  班级：计算机24005
   建立时间：2026-12-07  使用模型：GLM-5.3-Flash
   样式说明：全站统一引用外部样式表 css/jinxin530.css（姓名全拼命名）
@@ -74,12 +75,54 @@
       </div>
     </section>
 
+    <!-- ============ 发布表单（批次5：对接 POST /api/jx530_goods，token 鉴权） ============ -->
+    <section class="sell-section" id="jx530_pub_section">
+      <h2 class="section-title">发布我的闲置</h2>
+      <form class="jx530-pub-card" id="jx530_pubForm">
+        <p class="jx530-pub-tip" id="jx530_pub_tip">填写以下信息，一键发布到首页与列表页</p>
+        <label class="jx530-modal-field"><span>标题 *</span><input id="jx530_pub_title" maxlength="50" placeholder="2-50 个字，如：九成新蓝牙耳机"></label>
+        <label class="jx530-modal-field"><span>分类 *</span>
+          <select id="jx530_pub_category">
+            <option value="数码">数码</option>
+            <option value="家电">家电</option>
+            <option value="图书">图书</option>
+            <option value="服饰">服饰</option>
+            <option value="其他">其他</option>
+          </select>
+        </label>
+        <label class="jx530-modal-field"><span>价格 *</span><input id="jx530_pub_price" type="number" min="0" step="0.01" placeholder="元"></label>
+        <label class="jx530-modal-field"><span>原价</span><input id="jx530_pub_origin" type="number" min="0" step="0.01" placeholder="选填，展示划线价"></label>
+        <label class="jx530-modal-field"><span>图片</span>
+          <select id="jx530_pub_image">
+            <option value="images/shoumaishangpin1.jpg">images/shoumaishangpin1.jpg</option>
+            <option value="images/shoumaishangpin2.jpg">images/shoumaishangpin2.jpg</option>
+            <option value="images/shoumaishangpin3.jpg">images/shoumaishangpin3.jpg</option>
+            <option value="images/shoumaishangpin4.jpg">images/shoumaishangpin4.jpg</option>
+            <option value="images/bijibendiannao.jpg">images/bijibendiannao.jpg</option>
+            <option value="images/pingbandiannao.jpg">images/pingbandiannao.jpg</option>
+            <option value="images/lanyaerji.jpg">images/lanyaerji.jpg</option>
+            <option value="images/jianpan.jpg">images/jianpan.jpg</option>
+            <option value="images/xiangji.jpg">images/xiangji.jpg</option>
+            <option value="images/zhinengshoubiao.jpg">images/zhinengshoubiao.jpg</option>
+          </select>
+        </label>
+        <label class="jx530-modal-field"><span>发货地</span><input id="jx530_pub_location" value="校内" placeholder="如：校内 3 号楼"></label>
+        <label class="jx530-modal-field"><span>描述</span><textarea id="jx530_pub_desc" rows="3" placeholder="成色、购买渠道、转手原因…"></textarea></label>
+        <p class="jx530-auth-error" id="jx530_pub_error"></p>
+        <button type="submit" class="jx530-auth-submit" id="jx530_pub_btn">发 布</button>
+      </form>
+    </section>
+
     <!-- ============ 底部关闭按钮 ============ -->
     <div class="jx-close-btn">
       <img src="images/guanbianniu.jpg" alt="关闭">
     </div>
 
   </div>
+
+  <!-- 发布页脚本（批次5）：登录态检查 + 正则校验 + 调发布接口 -->
+  <script src="js/jx530_auth.js"></script>
+  <script src="js/jx530_publish.js"></script>
 
 </body>
 </html>

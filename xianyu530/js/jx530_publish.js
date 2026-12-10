@@ -1,7 +1,8 @@
 /**
  * 功能名称：jx530_publish.js —— 发布页脚本（批次5）
  * 功能简介：前端正则校验发布表单 → POST /api/jx530_goods（token 鉴权）→ 成功跳首页；
- *           未登录时点提交自动跳登录页（redirect 回跳发布页）。
+ *           未登录时点提交自动跳登录页（redirect 回跳发布页）；
+ *           底部 × 关闭按钮绑定退出键功能（返回上一页/回首页）。
  * 作者：金鑫 24001010530 计算机24005
  * 建立时间：2026-12-07  使用模型：GLM-5.3-Flash
  */
@@ -67,9 +68,19 @@ async function jx530_handlePubSubmit(jx530_ev) {
   }
 }
 
-// 功能名称：jx530_initPubPage —— 页面初始化：绑定提交事件；未登录改提示文案
+// 功能名称：jx530_handleCloseBtn —— 底部关闭按钮（×）：退出键功能——有浏览历史则返回上一页，否则回首页
+function jx530_handleCloseBtn() {
+  if (window.history.length > 1 && document.referrer !== '') {
+    window.history.back();
+  } else {
+    location.href = 'index.html';
+  }
+}
+
+// 功能名称：jx530_initPubPage —— 页面初始化：绑定提交与关闭按钮事件；未登录改提示文案
 function jx530_initPubPage() {
   document.getElementById('jx530_pubForm').addEventListener('submit', jx530_handlePubSubmit);
+  document.getElementById('jx530_pub_close').addEventListener('click', jx530_handleCloseBtn);
   if (!jx530_isLogin()) {
     document.getElementById('jx530_pub_tip').textContent = '当前未登录，点「发布」会先跳转登录页';
   }

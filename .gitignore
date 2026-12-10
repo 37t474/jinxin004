@@ -1,16 +1,19 @@
 # 依赖目录（node 安装的包不入库，package.json / package-lock.json 保留）
-db/node_modules/
-
-# 4K 原视频 125MB 超过 GitHub 单文件 100MB 硬限制，不入库
-video.mp4
+node_modules/
 
 # 系统与编辑器杂项
 Thumbs.db
 .DS_Store
 
-# ============ 仓库白名单：只保留三级项目代码 xianyu530（2026-12-10） ============
-# 先忽略根目录下所有内容，再只放行 xianyu530 项目代码；
-# 报告文档/报告材料/演示视频与平时练习只保留在本地，不再入库
+# 后端本地环境配置（含数据库密码，不入库；提交 .env.example 供配置参考）
+backend/.env
+
+# ============ 仓库白名单：frontend/backend/data 新结构（批次11） ============
+# 先忽略根目录下所有内容，再只放行三级项目代码目录；
+# 旧结构 xianyu530、报告文档、演示视频与平时练习只保留在本地，不再入库
 /*
 !/.gitignore
-!/xianyu530
+!/README.md
+!/frontend
+!/backend
+!/data

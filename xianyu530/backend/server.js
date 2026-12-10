@@ -68,8 +68,8 @@ async function jx530_getGoods(jx530_req, jx530_res) {
       const jx530_header = jx530_req.headers.authorization || '';
       const jx530_token = jx530_header.startsWith('Bearer ') ? jx530_header.slice(7) : '';
       try {
-        jx530_jwt.verify(jx530_token, jx530_jwt_secret);
-        jx530_adminMode = true;
+        const jx530_payload = jx530_jwt.verify(jx530_token, jx530_jwt_secret);
+        jx530_adminMode = jx530_payload.role === 'admin';   // 仅管理员可看下架商品
       } catch (jx530_e) { /* token 无效按前台处理 */ }
     }
 
@@ -191,11 +191,20 @@ function jx530_auth(jx530_req, jx530_res, jx530_next) {
     return jx530_fail(jx530_res, '未登录，请先登录', 401);
   }
   try {
-    jx530_req.user = jx530_jwt.verify(jx530_token, jx530_jwt_secret); // {id, username}
+    jx530_req.user = jx530_jwt.verify(jx530_token, jx530_jwt_secret); // {id, username, role}
     jx530_next();
   } catch (jx530_err) {
     jx530_fail(jx530_res, '登录已过期，请重新登录', 401);
   }
+}
+
+// 功能名称：jx530_adminOnly —— 管理员校验中间件：仅 role=admin 可通过（后台增删改查接口专用）
+// 普通用户访问后台数据接口返回业务码 403，实现「用户使用前台、管理员管理后台」的角色隔离
+function jx530_adminOnly(jx530_req, jx530_res, jx530_next) {
+  if (jx530_req.user.role !== 'admin') {
+    return jx530_fail(jx530_res, '仅管理员可访问后台接口', 403);
+  }
+  jx530_next();
 }
 
 // ============================================================
@@ -261,7 +270,7 @@ async function jx530_login(jx530_req, jx530_res) {
     }
 
     const [jx530_rows] = await jx530_pool.query(
-      'SELECT id, username, password, nickname, avatar FROM jx530_users WHERE username = ?',
+      'SELECT id, username, password, nickname, avatar, role FROM jx530_users WHERE username = ?',
       [jx530_username]
     );
     if (jx530_rows.length === 0) {
@@ -275,15 +284,15 @@ async function jx530_login(jx530_req, jx530_res) {
       return jx530_fail(jx530_res, '密码错误，请重试');
     }
 
-    // 签发 JWT：载荷只放 id/username，7 天过期
+    // 签发 JWT：载荷含 id/username/role，7 天过期（role 供管理员中间件校验）
     const jx530_token = jx530_jwt.sign(
-      { id: jx530_user.id, username: jx530_user.username },
+      { id: jx530_user.id, username: jx530_user.username, role: jx530_user.role },
       jx530_jwt_secret,
       { expiresIn: '7d' }
     );
     jx530_ok(jx530_res, {
       token: jx530_token,
-      user: { id: jx530_user.id, username: jx530_user.username, nickname: jx530_user.nickname, avatar: jx530_user.avatar }
+      user: { id: jx530_user.id, username: jx530_user.username, nickname: jx530_user.nickname, avatar: jx530_user.avatar, role: jx530_user.role }
     }, '登录成功');
   } catch (jx530_err) {
     jx530_fail(jx530_res, `登录失败：${jx530_err.message}`);
@@ -302,7 +311,7 @@ async function jx530_profile(jx530_req, jx530_res) {
 
     // 用户基本信息（不返回密码哈希）
     const [jx530_rows] = await jx530_pool.query(
-      'SELECT id, username, nickname, avatar, phone, created_at FROM jx530_users WHERE id = ?',
+      'SELECT id, username, nickname, avatar, phone, role, created_at FROM jx530_users WHERE id = ?',
       [jx530_uid]
     );
     if (jx530_rows.length === 0) {
@@ -409,7 +418,7 @@ async function jx530_updateGoods(jx530_req, jx530_res) {
     jx530_fail(jx530_res, `修改失败：${jx530_err.message}`);
   }
 }
-jx530_app.put('/api/jx530_goods/:id', jx530_auth, jx530_updateGoods);
+jx530_app.put('/api/jx530_goods/:id', jx530_auth, jx530_adminOnly, jx530_updateGoods);
 
 // ============================================================
 // 接口九：DELETE /api/jx530_goods/:id —— 下架商品（token 鉴权，后台管理，软删除）
@@ -428,7 +437,7 @@ async function jx530_deleteGoods(jx530_req, jx530_res) {
     jx530_fail(jx530_res, `下架失败：${jx530_err.message}`);
   }
 }
-jx530_app.delete('/api/jx530_goods/:id', jx530_auth, jx530_deleteGoods);
+jx530_app.delete('/api/jx530_goods/:id', jx530_auth, jx530_adminOnly, jx530_deleteGoods);
 
 // ============================================================
 // 接口十：GET /api/jx530_users —— 用户列表（token 鉴权，后台管理，搜索+分页）
@@ -462,7 +471,7 @@ async function jx530_getUsers(jx530_req, jx530_res) {
     jx530_fail(jx530_res, `用户列表查询失败：${jx530_err.message}`);
   }
 }
-jx530_app.get('/api/jx530_users', jx530_auth, jx530_getUsers);
+jx530_app.get('/api/jx530_users', jx530_auth, jx530_adminOnly, jx530_getUsers);
 
 // ============================================================
 // 接口十一：PUT /api/jx530_users/:id —— 修改用户昵称/手机号（token 鉴权，后台管理）
@@ -491,7 +500,7 @@ async function jx530_updateUser(jx530_req, jx530_res) {
     jx530_fail(jx530_res, `修改失败：${jx530_err.message}`);
   }
 }
-jx530_app.put('/api/jx530_users/:id', jx530_auth, jx530_updateUser);
+jx530_app.put('/api/jx530_users/:id', jx530_auth, jx530_adminOnly, jx530_updateUser);
 
 // ============================================================
 // 接口十二：DELETE /api/jx530_users/:id —— 删除用户（token 鉴权，后台管理）
@@ -514,7 +523,7 @@ async function jx530_deleteUser(jx530_req, jx530_res) {
     jx530_fail(jx530_res, `删除失败：${jx530_err.message}`);
   }
 }
-jx530_app.delete('/api/jx530_users/:id', jx530_auth, jx530_deleteUser);
+jx530_app.delete('/api/jx530_users/:id', jx530_auth, jx530_adminOnly, jx530_deleteUser);
 
 // ============================================================
 // 接口十三：GET /api/jx530_messages —— 消息列表（token 鉴权，后台管理，搜索+分页）
@@ -552,7 +561,7 @@ async function jx530_getMessages(jx530_req, jx530_res) {
     jx530_fail(jx530_res, `消息列表查询失败：${jx530_err.message}`);
   }
 }
-jx530_app.get('/api/jx530_messages', jx530_auth, jx530_getMessages);
+jx530_app.get('/api/jx530_messages', jx530_auth, jx530_adminOnly, jx530_getMessages);
 
 // ============================================================
 // 接口十四：POST /api/jx530_messages —— 发送系统消息（token 鉴权，后台管理）
@@ -578,7 +587,7 @@ async function jx530_addMessage(jx530_req, jx530_res) {
     jx530_fail(jx530_res, `发送失败：${jx530_err.message}`);
   }
 }
-jx530_app.post('/api/jx530_messages', jx530_auth, jx530_addMessage);
+jx530_app.post('/api/jx530_messages', jx530_auth, jx530_adminOnly, jx530_addMessage);
 
 // ============================================================
 // 接口十五：DELETE /api/jx530_messages/:id —— 删除消息（token 鉴权，后台管理）
@@ -597,7 +606,7 @@ async function jx530_deleteMessage(jx530_req, jx530_res) {
     jx530_fail(jx530_res, `删除失败：${jx530_err.message}`);
   }
 }
-jx530_app.delete('/api/jx530_messages/:id', jx530_auth, jx530_deleteMessage);
+jx530_app.delete('/api/jx530_messages/:id', jx530_auth, jx530_adminOnly, jx530_deleteMessage);
 
 // ============================================================
 // 接口十六：GET /api/jx530_stats —— ECharts 仪表盘统计（token 鉴权，真实聚合数据）
@@ -646,7 +655,7 @@ async function jx530_getStats(jx530_req, jx530_res) {
     jx530_fail(jx530_res, `统计查询失败：${jx530_err.message}`);
   }
 }
-jx530_app.get('/api/jx530_stats', jx530_auth, jx530_getStats);
+jx530_app.get('/api/jx530_stats', jx530_auth, jx530_adminOnly, jx530_getStats);
 
 // ---------- 404 与错误兜底 ----------
 // 功能名称：jx530_notFound —— 未匹配路由统一返回 JSON 404

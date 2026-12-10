@@ -21,6 +21,7 @@ CREATE TABLE jx530_users (
   nickname    VARCHAR(50)  NOT NULL         COMMENT '昵称',
   avatar      VARCHAR(255) DEFAULT NULL     COMMENT '头像图片路径（本站本地 images/ 路径）',
   phone       VARCHAR(20)  DEFAULT NULL     COMMENT '手机号',
+  role        VARCHAR(20)  NOT NULL DEFAULT 'user' COMMENT '角色：user普通用户（前台使用） admin管理员（数据后台增删改查）',
   created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP COMMENT '注册时间'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户表';
 
@@ -58,13 +59,15 @@ CREATE TABLE jx530_messages (
 -- 种子数据（测试用）
 -- ============================================================
 
--- 用户：4 个（密码统一 123456，批次4 已改为 bcrypt 哈希存储，登录接口用 bcrypt.compare 校验）
+-- 用户：4 个普通用户 + 1 个管理员（密码统一 123456，批次4 已改为 bcrypt 哈希存储，登录接口用 bcrypt.compare 校验）
 -- 批次9：昵称对齐闲鱼参考截图（小小手机配件/三信旧行/马莎莎becky），新增第 4 个卖家账号
-INSERT INTO jx530_users (id, username, password, nickname, avatar, phone) VALUES
-(1, 'jinxin',  '$2b$10$gton0jANXEbhrINKLARD/eVzJ83uDk78p9Aemp1cxoLBZgxQr7xhy', '金鑫的小摊',   'images/youketouxiang.jpg', '13800001053'),
-(2, 'xiaobai', '$2b$10$gton0jANXEbhrINKLARD/eVzJ83uDk78p9Aemp1cxoLBZgxQr7xhy', '小小手机配件', 'images/wode.jpg',          '13800001054'),
-(3, 'laowang', '$2b$10$gton0jANXEbhrINKLARD/eVzJ83uDk78p9Aemp1cxoLBZgxQr7xhy', '三信旧行',     'images/xiaoxi.jpg',        '13800001055'),
-(4, 'masha',   '$2b$10$gton0jANXEbhrINKLARD/eVzJ83uDk78p9Aemp1cxoLBZgxQr7xhy', '马莎莎becky',  'images/wode.jpg',          '13800001056');
+-- 批次10：新增 role 角色字段区分用户/管理员——admin 账号可进数据后台，其余仅前台使用
+INSERT INTO jx530_users (id, username, password, nickname, avatar, phone, role) VALUES
+(1, 'jinxin',  '$2b$10$gton0jANXEbhrINKLARD/eVzJ83uDk78p9Aemp1cxoLBZgxQr7xhy', '金鑫的小摊',   'images/youketouxiang.jpg', '13800001053', 'user'),
+(2, 'xiaobai', '$2b$10$gton0jANXEbhrINKLARD/eVzJ83uDk78p9Aemp1cxoLBZgxQr7xhy', '小小手机配件', 'images/wode.jpg',          '13800001054', 'user'),
+(3, 'laowang', '$2b$10$gton0jANXEbhrINKLARD/eVzJ83uDk78p9Aemp1cxoLBZgxQr7xhy', '三信旧行',     'images/xiaoxi.jpg',        '13800001055', 'user'),
+(4, 'masha',   '$2b$10$gton0jANXEbhrINKLARD/eVzJ83uDk78p9Aemp1cxoLBZgxQr7xhy', '马莎莎becky',  'images/wode.jpg',          '13800001056', 'user'),
+(5, 'admin',   '$2b$10$gton0jANXEbhrINKLARD/eVzJ83uDk78p9Aemp1cxoLBZgxQr7xhy', '平台管理员',   'images/wode.jpg',          '13800000000', 'admin');
 
 -- 商品：16 个（批次9：前 4 个改为参考截图同款手机商品，图片 shouji1-4.jpg 全部本地）
 -- 卡片描述采用「品牌 | 成色说明」格式，与闲鱼参考图卡片副标题一致

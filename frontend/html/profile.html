@@ -28,7 +28,8 @@
         <p class="nickname" id="jx530_p_nickname">未登录 <span class="arrow">&gt;</span></p>
         <p class="yulizhi" id="jx530_p_yuli">登录后查看鱼力值</p>
         <p class="yulizhi" id="jx530_p_guestlink" style="display:none;">
-          <a class="jx530-profile-login-link" href="login.html?redirect=profile.html">去登录</a>
+          <!-- 批次13：点击弹出登录入口选择（普通用户登录 / 管理员登录） -->
+          <a class="jx530-profile-login-link" href="javascript:void(0)" id="jx530_p_loginlink">去登录</a>
           /
           <a class="jx530-profile-login-link" href="register.html">注册</a>
         </p>
@@ -208,6 +209,30 @@
         <span class="jx530-tab-label">我的</span>
       </a>
     </nav>
+
+    <!-- ============ 登录入口选择弹层（批次13：点「去登录」弹出，二选一） ============ -->
+    <div class="jx530-login-mask" id="jx530_login_mask" style="display:none">
+      <div class="jx530-login-sheet">
+        <p class="jx530-login-sheet-title">选择登录方式</p>
+        <a class="jx530-login-option" href="login.html?redirect=profile.html">
+          <span class="jx530-login-option-icon jx530-login-option-user">👤</span>
+          <span class="jx530-login-option-main">
+            <strong>普通用户登录</strong>
+            <small>逛闲置、发布宝贝、聊天砍价</small>
+          </span>
+          <span class="arrow">&gt;</span>
+        </a>
+        <a class="jx530-login-option" href="admin-login.html">
+          <span class="jx530-login-option-icon jx530-login-option-admin">🛠</span>
+          <span class="jx530-login-option-main">
+            <strong>管理员登录</strong>
+            <small>进入数据后台，管理商品/用户/消息</small>
+          </span>
+          <span class="arrow">&gt;</span>
+        </a>
+        <button class="jx530-login-cancel" id="jx530_login_cancel">取消</button>
+      </div>
+    </div>
 
   </div>
 

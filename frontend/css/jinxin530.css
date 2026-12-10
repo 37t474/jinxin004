@@ -2985,3 +2985,116 @@ body.jx530_body-light { background-color: #f5f5f5; }
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
+
+/* ============================================================
+   我的页登录入口选择弹层 profile.html（批次13）：
+   点「去登录」弹出，可选 普通用户登录 / 管理员登录 二选一
+   ============================================================ */
+
+/* 全屏半透明遮罩（JS 控制显示时 style.display='flex'） */
+.jx530-login-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: flex-end;                /* 底部弹层：仿闲鱼半屏动作面板 */
+  justify-content: center;
+  z-index: 99;                          /* 高于底部导航栏 z-index:10 */
+}
+
+/* 白色圆角底部弹层卡片 */
+.jx530-login-sheet {
+  width: 100%;
+  max-width: 480px;
+  background: #fff;
+  border-radius: 16px 16px 0 0;
+  padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+}
+
+.jx530-login-sheet-title {
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 12px;
+}
+
+/* 登录方式选项卡片：图标 + 文案 + 箭头，横向排列 */
+.jx530-login-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  margin-bottom: 10px;
+  background: #f7f7f7;
+  border-radius: 12px;
+  text-decoration: none;
+  color: #333;
+  transition: background 0.15s;
+}
+
+.jx530-login-option:hover,
+.jx530-login-option:active {
+  background: #f0f0f0;
+}
+
+/* 圆形图标底：普通用户黄底（闲鱼主题色）/ 管理员黑底 */
+.jx530-login-option-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+
+.jx530-login-option-user {
+  background: #ffd21e;
+}
+
+.jx530-login-option-admin {
+  background: #222;
+}
+
+/* 选项文案：标题 + 说明 竖排 */
+.jx530-login-option-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.jx530-login-option-main strong {
+  font-size: 15px;
+  color: #333;
+}
+
+.jx530-login-option-main small {
+  font-size: 12px;
+  color: #999;
+}
+
+/* 选项右侧箭头 */
+.jx530-login-option .arrow {
+  color: #bbb;
+  font-size: 16px;
+}
+
+/* 取消按钮：通栏灰底圆角 */
+.jx530-login-cancel {
+  width: 100%;
+  height: 44px;
+  margin-top: 4px;
+  border: none;
+  border-radius: 22px;
+  background: #f2f2f2;
+  color: #666;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.jx530-login-cancel:active {
+  background: #e8e8e8;
+}

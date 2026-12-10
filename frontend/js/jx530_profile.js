@@ -41,9 +41,28 @@ function jx530_handleLogout() {
   }
 }
 
-// 功能名称：jx530_initProfilePage —— 页面初始化：按登录态渲染 + 绑定退出按钮
+// 功能名称：jx530_showLoginChoice —— 打开登录方式选择弹层（批次13：用户登录 / 管理员登录）
+function jx530_showLoginChoice() {
+  document.getElementById('jx530_login_mask').style.display = 'flex';
+}
+
+// 功能名称：jx530_hideLoginChoice —— 关闭登录方式选择弹层（点取消或遮罩空白处）
+function jx530_hideLoginChoice() {
+  document.getElementById('jx530_login_mask').style.display = 'none';
+}
+
+// 功能名称：jx530_initProfilePage —— 页面初始化：按登录态渲染 + 绑定退出按钮与登录入口选择弹层
 async function jx530_initProfilePage() {
   document.getElementById('jx530_p_logout').addEventListener('click', jx530_handleLogout);
+
+  // 批次13：未登录时点「去登录」弹出选择弹层，点取消/遮罩关闭
+  document.getElementById('jx530_p_loginlink').addEventListener('click', jx530_showLoginChoice);
+  document.getElementById('jx530_login_cancel').addEventListener('click', jx530_hideLoginChoice);
+  document.getElementById('jx530_login_mask').addEventListener('click', function (jx530_ev) {
+    if (jx530_ev.target === this) {
+      jx530_hideLoginChoice();
+    }
+  });
 
   if (!jx530_isLogin()) {
     jx530_renderGuest();

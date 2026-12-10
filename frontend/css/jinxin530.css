@@ -170,6 +170,22 @@ body.jx530_body-light { background-color: #f5f5f5; }
 }
 
 /* ============ 公共样式：SVG Symbol 版底部导航图标（消息/AI 页使用） ============ */
+/* AI 页下划线版导航容器（批次17 修复：xiaoxi-ai.html 的 nav 用的是下划线类名，
+   布局与 iconfont 版 .jx530-tabbar 一致：固定底部 + flex 五等分） */
+.jx530_tabbar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  height: 60px;
+  background-color: #fff;
+  border-top: 1px solid #eee;
+  display: flex;
+  z-index: 10;
+}
+
 /* AI 页下划线版导航项：flex 五等分 + 灰色未选中（fill: currentColor 跟随） */
 .jx530_tab {
   flex: 1;
@@ -184,6 +200,14 @@ body.jx530_body-light { background-color: #f5f5f5; }
 
 /* SVG 图标：大小交给宽高，颜色 fill: currentColor 跟随父级 color */
 .jx530-svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+  display: block;
+}
+
+/* AI 页下划线版 SVG 图标（批次17 修复：xiaoxi-ai.html 用的是下划线类名） */
+.jx530_svg {
   width: 24px;
   height: 24px;
   fill: currentColor;

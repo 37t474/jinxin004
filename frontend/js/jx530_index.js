@@ -44,6 +44,11 @@ async function jx530_loadIndexGoods() {
     jx530_box.onclick = function (jx530_ev) {
       const jx530_card = jx530_ev.target.closest('.jx-product-card');
       if (jx530_card) {
+        // 批次16：未登录不让直接进详情页，弹出登录引导；已登录正常跳转
+        if (!jx530_isLogin()) {
+          jx530_showLoginPrompt('detail.html?id=' + jx530_card.dataset.jx530Id);
+          return;
+        }
         location.href = 'detail.html?id=' + jx530_card.dataset.jx530Id;
       }
     };

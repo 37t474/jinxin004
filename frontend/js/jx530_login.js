@@ -28,10 +28,11 @@ function jx530_validateLoginForm(jx530_username, jx530_password) {
 }
 
 // 功能名称：jx530_getRedirectTarget —— 解析 URL ?redirect= 参数，限定只能站内页面防外链跳转
+//           批次16：允许带查询参数（如 detail.html?id=4），登录后可直达具体商品详情页
 function jx530_getRedirectTarget() {
   const jx530_target = new URLSearchParams(location.search).get('redirect');
-  // 只允许站内 .html 相对路径，防止开放跳转
-  if (jx530_target && /^[\w-]+\.html$/.test(jx530_target)) {
+  // 只允许站内 .html 相对路径（可带 ?key=value 查询参数），防止开放跳转
+  if (jx530_target && /^[\w-]+\.html(\?[\w=&%-]*)?$/.test(jx530_target)) {
     return jx530_target;
   }
   return 'profile.html';

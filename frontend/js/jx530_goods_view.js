@@ -1,7 +1,8 @@
 /**
  * 功能名称：jx530_goods_view.js —— 商品卡片渲染共享组件
  * 功能简介：列表页与搜索页共用的商品卡片 HTML 生成、HTML 转义与卡片点击跳转绑定，
- *           卡片点击后跳转 detail.html?id=商品ID（详情页 URL 传参，指导书要求）。
+ *           已登录卡片点击跳转 detail.html?id=商品ID（详情页 URL 传参，指导书要求）；
+ *           批次16 起未登录点击改为弹出登录引导弹层（jx530_auth.js 提供），不直接跳转。
  * 作者：金鑫 24001010530 计算机24005
  * 建立时间：2026-12-07  使用模型：GLM-5.3-Flash
  */
@@ -28,11 +29,18 @@ function jx530_buildGoodsCard(jx530_item) {
     </div>`;
 }
 
-// 功能名称：jx530_bindCardClick —— 给容器内所有商品卡片绑定点击事件，跳转详情页并带 id 参数
+// 功能名称：jx530_bindCardClick —— 给容器内所有商品卡片绑定点击事件：
+//           已登录跳转详情页并带 id 参数；未登录弹出登录引导弹层（批次16），
+//           登录成功后经 redirect 参数回到该商品详情页
 function jx530_bindCardClick(jx530_container) {
   jx530_container.addEventListener('click', function (jx530_ev) {
     const jx530_card = jx530_ev.target.closest('.jx530-goods-item');
     if (jx530_card) {
+      // 批次16：未登录不让直接进详情页，弹出登录引导
+      if (!jx530_isLogin()) {
+        jx530_showLoginPrompt('detail.html?id=' + jx530_card.dataset.jx530Id);
+        return;
+      }
       location.href = 'detail.html?id=' + jx530_card.dataset.jx530Id;
     }
   });

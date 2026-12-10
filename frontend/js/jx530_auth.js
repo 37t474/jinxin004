@@ -128,6 +128,34 @@ function jx530_showOfflineNotice() {
   }, 3500);
 }
 
+// 功能名称：jx530_showLoginPrompt —— 未登录操作引导弹层（批次16）：
+//           未登录点击商品卡片等需要登录的操作时弹出居中弹层引导登录，
+//           「马上登录」跳登录页并带 redirect 登录成功后回到原目标页；
+//           「先逛逛」或点遮罩空白处关闭弹层
+function jx530_showLoginPrompt(jx530_redirect) {
+  if (document.getElementById('jx530_prompt_mask')) return;   // 避免重复弹出
+  var jx530_mask = document.createElement('div');
+  jx530_mask.className = 'jx530-prompt-mask';
+  jx530_mask.id = 'jx530_prompt_mask';
+  jx530_mask.innerHTML =
+    '<div class="jx530-prompt-card">' +
+      '<p class="jx530-prompt-emoji">🐟</p>' +
+      '<p class="jx530-prompt-title">登录后才能查看商品详情哦</p>' +
+      '<p class="jx530-prompt-desc">登录后可以联系卖家、砍价、发布宝贝</p>' +
+      '<a class="jx530-prompt-btn-primary" href="login.html?redirect=' +
+        encodeURIComponent(jx530_redirect || 'index.html') + '">马上登录</a>' +
+      '<a class="jx530-prompt-btn-plain" href="register.html">没有账号？先去注册</a>' +
+      '<button class="jx530-prompt-cancel" id="jx530_prompt_cancel">先逛逛</button>' +
+    '</div>';
+  document.body.appendChild(jx530_mask);
+  // 点遮罩空白处或「先逛逛」关闭；马上登录/注册链接走自身 href 跳转
+  jx530_mask.addEventListener('click', function (jx530_ev) {
+    if (jx530_ev.target === this || jx530_ev.target.id === 'jx530_prompt_cancel') {
+      jx530_mask.remove();
+    }
+  });
+}
+
 // 功能名称：jx530_apiPost —— 封装 POST 请求：JSON 请求体 + 解析统一响应 {code,message,data}
 async function jx530_apiPost(jx530_url, jx530_body) {
   const jx530_json = await jx530_fetchApi(jx530_url, {

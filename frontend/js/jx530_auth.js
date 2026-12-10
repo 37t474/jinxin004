@@ -88,8 +88,21 @@ function jx530_demoOrThrow(jx530_json) {
   return jx530_json.data;
 }
 
+// 功能名称：jx530_offlineToastText —— 随机抽取一条提示文案（批次14）：
+//           每次进入离线演示模式时从文案池随机选一条，体验灵活不重复
+function jx530_offlineToastText() {
+  var JX530_TOAST_POOL = [
+    '网络出错啦，已为您切换离线演示模式',
+    '欢迎来到闲鱼～赶快登录打开新世界吧',
+    '哎呀，网络开小差了，先逛逛演示数据吧',
+    '加载失败啦～已切换离线模式，随时可恢复'
+  ];
+  var jx530_i = Math.floor(Math.random() * JX530_TOAST_POOL.length);
+  return JX530_TOAST_POOL[jx530_i];
+}
+
 // 功能名称：jx530_showOfflineNotice —— 网络失败提示（批次14）：首次进入离线演示模式时，
-//           弹出「网络出错啦」轻提示（3 秒后自动消失），并在页面顶部挂一条
+//           弹出「网络出错啦」等随机轻提示（3 秒后自动消失），并在页面顶部挂一条
 //           「网络出差了」常驻横幅，连上后端刷新页面后自动恢复真实数据不再出现
 function jx530_showOfflineNotice() {
   if (window.JX530_OFFLINE_SHOWN || !document.body) return;
@@ -102,10 +115,10 @@ function jx530_showOfflineNotice() {
     '连上后端后刷新即可恢复真实数据';
   document.body.appendChild(jx530_banner);
 
-  // 轻提示 toast：3 秒自动淡出
+  // 轻提示 toast：文案随机，3 秒自动淡出
   var jx530_toast = document.createElement('div');
   jx530_toast.className = 'jx530-offline-toast';
-  jx530_toast.textContent = '网络出错啦，已为您切换离线演示模式';
+  jx530_toast.textContent = jx530_offlineToastText();
   document.body.appendChild(jx530_toast);
   setTimeout(function () {
     jx530_toast.classList.add('jx530-offline-toast-hide');

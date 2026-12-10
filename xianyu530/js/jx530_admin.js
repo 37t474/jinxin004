@@ -6,9 +6,13 @@
  * 建立时间：2026-12-07  使用模型：GLM-5.3-Flash
  */
 
-// ---------- 未登录拦截：无 token 直接跳登录页（redirect 回跳后台） ----------
+// ---------- 角色拦截（批次10）：未登录跳登录页；已登录但非管理员（普通用户）提示后跳回首页 ----------
+// 实现「后台仅管理员可进」：普通用户即使手动输入 admin.html 地址也无法进入
 if (!jx530_isLogin()) {
   location.href = 'login.html?redirect=admin.html';
+} else if (jx530_getLoginUser().role !== 'admin') {
+  alert('仅管理员可访问数据后台，普通用户请使用前台功能');
+  location.href = 'index.html';
 }
 
 // ---------- 全局状态：三个实体的分页/搜索状态 ----------

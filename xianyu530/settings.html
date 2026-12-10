@@ -29,8 +29,8 @@
       <a class="jx530-settings-home" href="index.html">回到首页</a>
     </header>
 
-    <!-- ============ 后台管理（置顶入口，始终显示；未登录点击由 admin.html 鉴权拦截） ============ -->
-    <div class="jx530-settings-admin" id="jx530_settings_admin">
+    <!-- ============ 后台管理（批次10：仅管理员可见——JS 按 role 显示；未登录/普通用户看不到） ============ -->
+    <div class="jx530-settings-admin" id="jx530_settings_admin" style="display:none">
       <p class="jx530-settings-label">后台管理</p>
       <div class="jx530-settings-card">
         <a class="jx530-settings-row" href="admin.html">

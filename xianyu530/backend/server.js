@@ -91,11 +91,11 @@ async function jx530_getGoods(jx530_req, jx530_res) {
     );
     const jx530_total = jx530_countRows[0].total;
 
-    // 当前页数据（联卖家表取昵称）
+    // 当前页数据（联卖家表取昵称与头像，首页卡片展示卖家头像用）
     const [jx530_list] = await jx530_pool.query(
       `SELECT g.id, g.title, g.description, g.price, g.original_price, g.category,
               g.image, g.location, g.want_count, g.status, g.created_at,
-              u.nickname AS seller_nickname
+              u.nickname AS seller_nickname, u.avatar AS seller_avatar
          FROM jx530_goods g
          JOIN jx530_users u ON u.id = g.seller_id
         ${jx530_where}
@@ -346,7 +346,7 @@ async function jx530_addGoods(jx530_req, jx530_res) {
     const jx530_image = String(jx530_req.body.image || 'images/shoumaishangpin1.jpg').trim();
 
     // 基础校验：标题 2-50 字、价格必须为非负数字、分类限定五类
-    const jx530_cats = ['数码', '家电', '图书', '服饰', '其他'];
+    const jx530_cats = ['数码', '手机', '玩车', '户外', '穿搭', '母婴', '宠植', '技能服务', '企业闲置', '家电', '图书', '服饰', '其他'];
     if (jx530_title.length < 2 || jx530_title.length > 50) {
       return jx530_fail(jx530_res, '标题需为 2-50 个字');
     }

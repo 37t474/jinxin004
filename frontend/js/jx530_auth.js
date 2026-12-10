@@ -2,7 +2,9 @@
  * 功能名称：jx530_auth.js —— 登录态共享组件（批次4，批次12 增加演示模式）
  * 功能简介：全站共用的登录态管理：token 与用户信息存 localStorage 保持登录态，
  *           提供 POST/带鉴权 GET 请求封装（Authorization: Bearer <token>），
- *           登录/注册/个人中心三页复用，退出登录一键清除。
+ *           登录/注册/个人中心三页复用，退出登录一键清除；
+ *           批次12 增加网络失败兜底：接口不可达自动切演示模式；
+ *           批次14 增加网络失败提示：首次兜底时弹「网络出差了」横幅与轻提示。
  *           批次12：接口不可达（静态部署无后端）时自动切换演示模式，
  *           由 jx530_demo_data.js 用内置数据模拟接口返回，页面效果与真实运行一致。
  * 作者：金鑫 24001010530 计算机24005
@@ -76,6 +78,7 @@ async function jx530_fetchApi(jx530_url, jx530_opts) {
 // 功能名称：jx530_demoOrThrow —— 演示模式统一出口：标记演示态，code!=0 抛错，否则返回 data
 function jx530_demoOrThrow(jx530_json) {
   window.JX530_DEMO_MODE = true;       // 供页面提示当前处于演示模式
+  jx530_showOfflineNotice();           // 批次14：网络失败首次兜底时给出「网络出差了」提示
   if (jx530_json.code === 401) {
     throw Object.assign(new Error(jx530_json.message || '请先登录'), { jx530_code: 401 });
   }
@@ -83,6 +86,31 @@ function jx530_demoOrThrow(jx530_json) {
     throw new Error(jx530_json.message || '接口返回失败');
   }
   return jx530_json.data;
+}
+
+// 功能名称：jx530_showOfflineNotice —— 网络失败提示（批次14）：首次进入离线演示模式时，
+//           弹出「网络出错啦」轻提示（3 秒后自动消失），并在页面顶部挂一条
+//           「网络出差了」常驻横幅，连上后端刷新页面后自动恢复真实数据不再出现
+function jx530_showOfflineNotice() {
+  if (window.JX530_OFFLINE_SHOWN || !document.body) return;
+  window.JX530_OFFLINE_SHOWN = true;
+
+  // 顶部常驻横幅：告知当前是离线演示数据
+  var jx530_banner = document.createElement('div');
+  jx530_banner.className = 'jx530-offline-banner';
+  jx530_banner.innerHTML = '<strong>⚠ 网络出差了～</strong>当前展示的是内置演示数据，页面功能照常可用；' +
+    '连上后端后刷新即可恢复真实数据';
+  document.body.appendChild(jx530_banner);
+
+  // 轻提示 toast：3 秒自动淡出
+  var jx530_toast = document.createElement('div');
+  jx530_toast.className = 'jx530-offline-toast';
+  jx530_toast.textContent = '网络出错啦，已为您切换离线演示模式';
+  document.body.appendChild(jx530_toast);
+  setTimeout(function () {
+    jx530_toast.classList.add('jx530-offline-toast-hide');
+    setTimeout(function () { jx530_toast.remove(); }, 500);
+  }, 3000);
 }
 
 // 功能名称：jx530_apiPost —— 封装 POST 请求：JSON 请求体 + 解析统一响应 {code,message,data}

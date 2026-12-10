@@ -3098,3 +3098,50 @@ body.jx530_body-light { background-color: #f5f5f5; }
 .jx530-login-cancel:active {
   background: #e8e8e8;
 }
+
+/* ============================================================
+   网络失败提示（批次14，全站生效）：接口不可达切演示模式时，
+   由 jx530_auth.js 动态插入「网络出差了」横幅与「网络出错啦」轻提示
+   ============================================================ */
+
+/* 顶部常驻横幅：贴在页面最上方，黄底警示 */
+.jx530-offline-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1001;                        /* 盖过弹层遮罩(99)与导航栏(10) */
+  padding: 7px 14px;
+  background: #fff7df;
+  color: #8a6d00;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  border-bottom: 1px solid #f2e3a0;
+}
+
+.jx530-offline-banner strong {
+  margin-right: 4px;
+}
+
+/* 轻提示 toast：屏幕中上位置，深色半透明圆角，淡出动画 */
+.jx530-offline-toast {
+  position: fixed;
+  top: 18%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1002;
+  max-width: 80vw;
+  padding: 10px 18px;
+  background: rgba(17, 17, 17, 0.85);
+  color: #fff;
+  font-size: 13px;
+  border-radius: 20px;
+  white-space: nowrap;
+  opacity: 1;
+  transition: opacity 0.5s;
+}
+
+.jx530-offline-toast-hide {
+  opacity: 0;
+}

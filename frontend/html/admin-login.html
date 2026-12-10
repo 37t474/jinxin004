@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!--
+  项目：高级网页设计I 三级项目 - 闲鱼二手交易网站 · 管理员登录页
+  功能名称：admin-login.html —— 后台管理员专用登录（批次11：用户/管理员登录入口分离）
+  功能简介：调 POST /api/jx530_login 后校验返回角色 role，仅 admin 可进数据后台；
+           普通用户在此登录会被拒绝并提示走前台用户登录页。
+  学号：24001010530  姓名：金鑫  班级：计算机24005
+  建立时间：2026-12-10  使用模型：GLM-5.3-Flash
+  样式说明：全站统一引用外部样式表 css/jinxin530.css（姓名全拼命名）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>闲鱼 - 管理员登录</title>
+  <!-- 全站统一外部样式表（含 iconfont 字体图标样式） -->
+  <link rel="stylesheet" href="../css/jinxin530.css">
+</head>
+<body class="jx530_body-gray">
+
+  <!-- 手机页面容器 -->
+  <div class="jx530-page">
+
+    <!-- ============ 顶部栏：返回首页 + 管理员标识 ============ -->
+    <div class="jx530-list-topbar">
+      <a class="jx530-list-back" href="index.html">&lt;</a>
+      <strong class="jx530-auth-title">管理员登录</strong>
+      <span class="jx530-topbar-blank"></span>
+    </div>
+
+    <!-- ============ 品牌区（管理员身份标识） ============ -->
+    <div class="jx530-auth-brand">
+      <img src="../images/wode.jpg" alt="管理员" class="jx530-auth-logo">
+      <p class="jx530-auth-slogan">闲鱼数据后台 · 仅限管理员进入</p>
+      <p class="jx530-admin-badge">ADMIN</p>
+    </div>
+
+    <!-- ============ 管理员登录表单 ============ -->
+    <form class="jx530-auth-form" id="jx530_adminLoginForm">
+      <label class="jx530-auth-field">
+        <span class="jx530-auth-label">管理员账号</span>
+        <input type="text" id="jx530_admin_username" placeholder="请输入管理员账号" autocomplete="username">
+      </label>
+      <label class="jx530-auth-field">
+        <span class="jx530-auth-label">密码</span>
+        <input type="password" id="jx530_admin_password" placeholder="6-20 位" autocomplete="current-password">
+      </label>
+
+      <!-- 校验/接口错误提示（非管理员登录也会在这里被拒绝） -->
+      <p class="jx530-auth-error" id="jx530_admin_error"></p>
+
+      <button type="submit" class="jx530-auth-submit" id="jx530_admin_submitBtn">登 录 后 台</button>
+
+      <p class="jx530-auth-switch">
+        普通用户？<a href="login.html">前往用户登录</a>
+        <a class="jx530-auth-home" href="index.html">先逛逛首页 &gt;</a>
+      </p>
+    </form>
+
+  </div>
+
+  <!-- 管理员登录脚本：登录 + 角色校验（非 admin 拒绝） -->
+  <script src="../js/jx530_auth.js"></script>
+  <script src="../js/jx530_admin_login.js"></script>
+
+</body>
+</html>

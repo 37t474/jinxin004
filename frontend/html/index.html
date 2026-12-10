@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<!--
+  项目：高级网页设计I 三级项目 - 闲鱼二手交易网站 · 首页
+  功能名称：index.html —— 闲鱼首页（签到搜索栏、分类 Tab、商品瀑布流卡片）
+  功能简介：全站入口页；批次9 按闲鱼参考截图改版——签到+搜索栏+分类Tab（手机选中）+
+           两列商品卡片（包邮标签/距离角标/卖家头像）；商品由后端列表接口驱动渲染，点击进详情页
+  学号：24001010530  姓名：金鑫  班级：计算机24005
+  建立时间：2026-12-07  使用模型：GLM-5.3-Flash
+  样式说明：全站统一引用外部样式表 css/jinxin530.css（姓名全拼命名）
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>闲鱼 - 首页</title>
+  <!-- 全站统一外部样式表（含 iconfont 字体图标样式） -->
+  <link rel="stylesheet" href="../css/jinxin530.css">
+</head>
+<body class="jx530_body-gray">
+
+  <!-- 整个手机页面容器 -->
+  <div class="jx-page">
+
+    <!-- ============ 顶部：签到 + 搜索栏（批次9 对齐闲鱼参考截图） ============ -->
+    <header class="jx530-home-top">
+      <a class="jx530-home-qiandao" href="javascript:;">
+        <img src="../images/qiandao.jpg" alt="签到">
+        <span class="jx530-home-new">新人</span>
+      </a>
+      <div class="search-bar jx530-home-bar">
+        <img class="search-icon" src="../images/saomiao.jpg" alt="扫一扫">
+        <input class="search-input" id="jx530_index_search" type="text" placeholder="千禧年手机">
+        <img class="camera-icon" src="../images/paizhao.jpg" alt="拍照搜索">
+      </div>
+      <button class="search-btn" id="jx530_index_searchbtn" aria-label="搜索">
+        <img src="../images/sousuo.jpg" alt="搜索">
+      </button>
+    </header>
+
+    <!-- ============ 分类筛选标签（批次9：点击切换分类重新拉接口，手机为默认选中） ============ -->
+    <div class="filter-tabs">
+      <a data-jx530-cat="服务">服务</a>
+      <a data-jx530-cat="数码">数码</a>
+      <a data-jx530-cat="玩车">玩车</a>
+      <a class="filter-active" data-jx530-cat="手机">手机</a>
+      <a data-jx530-cat="户外">户外</a>
+      <a data-jx530-cat="穿搭">穿搭</a>
+      <a data-jx530-cat="母婴">母婴</a>
+      <a data-jx530-cat="宠植">宠植</a>
+      <a data-jx530-cat="技能服务">技能服务</a>
+      <a data-jx530-cat="企业闲置">企业闲置</a>
+      <span class="filter-more">▼</span>
+    </div>
+
+    <!-- ============ 商品卡片列表（接口驱动，JS 渲染，点击进详情页） ============ -->
+    <div class="product-list" id="jx530_index_goods">
+      <p class="jx530-empty">加载中…</p>
+    </div>
+
+    <!-- ============ 底部导航栏（iconfont 字体图标版，固定+自适应五等分） ============ -->
+    <nav class="jx530-tabbar">
+      <a class="jx530-tab jx530-tab-active" href="index.html">
+        <span class="iconfont icon-xianyu-weixuanzhong"></span>
+        <span class="jx530-tab-label">首页</span>
+      </a>
+      <a class="jx530-tab" href="tongcheng.html">
+        <span class="iconfont icon-dingwei"></span>
+        <span class="jx530-tab-label">同城</span>
+      </a>
+      <!-- 中间凸起的卖闲置按钮（批次9：换成 maixianzhi.jpg 素材图，图内含文字） -->
+      <a class="jx530-tab" href="publish.html">
+        <span class="jx530-tab-center"><img class="jx530-tab-center-img" src="../images/maixianzhi.jpg" alt="卖闲置"></span>
+      </a>
+      <a class="jx530-tab" href="xiaoxi.html">
+        <span class="iconfont icon-xiaoxi"></span>
+        <span class="jx530-tab-label">消息</span>
+      </a>
+      <a class="jx530-tab" href="profile.html">
+        <span class="iconfont icon-wode"></span>
+        <span class="jx530-tab-label">我的</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <!-- 共享渲染组件 + 首页接口渲染逻辑 -->
+  <script src="../js/jx530_auth.js"></script>
+  <script src="../js/jx530_goods_view.js"></script>
+  <script src="../js/jx530_index.js"></script>
+</body>
+</html>

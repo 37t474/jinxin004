@@ -38,10 +38,13 @@ function jx530_bindCardClick(jx530_container) {
   });
 }
 
-// 功能名称：jx530_apiGet —— 封装 GET 请求：统一拼接 /api 前缀并解析 {code,message,data} 响应
+// 功能名称：jx530_apiGet —— 封装 GET 请求：统一拼接 /api 前缀并解析 {code,message,data} 响应；
+//           无后端（静态部署）时自动降级到演示数据（批次12）
 async function jx530_apiGet(jx530_url) {
-  const jx530_resp = await fetch(jx530_url);
-  const jx530_json = await jx530_resp.json();
+  const jx530_json = await jx530_fetchApi(jx530_url);
+  if (jx530_json === null) {
+    return jx530_demoOrThrow(jx530_demoHandle('GET', jx530_url, {}));
+  }
   if (jx530_json.code !== 0) {
     throw new Error(jx530_json.message || '接口返回失败');
   }

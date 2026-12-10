@@ -3145,3 +3145,33 @@ body.jx530_body-light { background-color: #f5f5f5; }
 .jx530-offline-toast-hide {
   opacity: 0;
 }
+
+/* 欢迎版轻提示（批次15，未登录场景）：仿真闲鱼底部深色圆角条，文案 + 登录按钮横排 */
+.jx530-offline-toast-welcome {
+  top: auto;
+  bottom: 88px;                        /* 悬在底部导航栏上方 */
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 92vw;
+  padding: 10px 12px 10px 16px;
+  white-space: normal;
+  text-align: left;
+  border-radius: 12px;
+}
+
+/* toast 内嵌「马上登录」按钮：闲鱼黄圆角 */
+.jx530-offline-toast-btn {
+  flex-shrink: 0;
+  padding: 7px 14px;
+  background: #ffd21e;
+  color: #111;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 18px;
+  text-decoration: none;
+}
+
+.jx530-offline-toast-btn:active {
+  background: #f0c400;
+}

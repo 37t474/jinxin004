@@ -4,7 +4,8 @@
  *           提供 POST/带鉴权 GET 请求封装（Authorization: Bearer <token>），
  *           登录/注册/个人中心三页复用，退出登录一键清除；
  *           批次12 增加网络失败兜底：接口不可达自动切演示模式；
- *           批次14 增加网络失败提示：首次兜底时弹「网络出差了」横幅与轻提示。
+ *           批次14 增加网络失败提示：首次兜底时弹「网络出差了」横幅与轻提示；
+ *           批次15 轻提示文案灵活化：未登录弹欢迎语（带马上登录按钮），已登录弹网络出错。
  *           批次12：接口不可达（静态部署无后端）时自动切换演示模式，
  *           由 jx530_demo_data.js 用内置数据模拟接口返回，页面效果与真实运行一致。
  * 作者：金鑫 24001010530 计算机24005
@@ -88,22 +89,11 @@ function jx530_demoOrThrow(jx530_json) {
   return jx530_json.data;
 }
 
-// 功能名称：jx530_offlineToastText —— 随机抽取一条提示文案（批次14）：
-//           每次进入离线演示模式时从文案池随机选一条，体验灵活不重复
-function jx530_offlineToastText() {
-  var JX530_TOAST_POOL = [
-    '网络出错啦，已为您切换离线演示模式',
-    '欢迎来到闲鱼～赶快登录打开新世界吧',
-    '哎呀，网络开小差了，先逛逛演示数据吧',
-    '加载失败啦～已切换离线模式，随时可恢复'
-  ];
-  var jx530_i = Math.floor(Math.random() * JX530_TOAST_POOL.length);
-  return JX530_TOAST_POOL[jx530_i];
-}
-
-// 功能名称：jx530_showOfflineNotice —— 网络失败提示（批次14）：首次进入离线演示模式时，
-//           弹出「网络出错啦」等随机轻提示（3 秒后自动消失），并在页面顶部挂一条
-//           「网络出差了」常驻横幅，连上后端刷新页面后自动恢复真实数据不再出现
+// 功能名称：jx530_showOfflineNotice —— 网络失败提示（批次14/15）：首次进入离线演示模式时，
+//           轻提示文案按场景灵活区分——未登录弹「欢迎来到闲鱼~ 赶快登录打开新世界吧」
+//           （随机从欢迎语库挑一条，toast 内带「马上登录」按钮，点击跳登录页）；
+//           已登录弹「网络出错啦」类提示；同时在页面顶部挂「网络出差了」常驻横幅，
+//           连上后端刷新页面后自动恢复真实数据，横幅与提示不再出现
 function jx530_showOfflineNotice() {
   if (window.JX530_OFFLINE_SHOWN || !document.body) return;
   window.JX530_OFFLINE_SHOWN = true;
@@ -115,15 +105,27 @@ function jx530_showOfflineNotice() {
     '连上后端后刷新即可恢复真实数据';
   document.body.appendChild(jx530_banner);
 
-  // 轻提示 toast：文案随机，3 秒自动淡出
+  // 轻提示文案按登录状态区分（批次15）：同一场景内随机挑一条，避免每次都一样
+  var jx530_isGuest = !jx530_isLogin();
+  var jx530_msgs = jx530_isGuest
+    ? [ '欢迎来到闲鱼~ 赶快登录打开新世界吧',
+        '这里全是同学的好宝贝~ 登录后也能发布哦',
+        '先逛逛也挺好~ 登录后能砍价、能领闲鱼币' ]
+    : [ '网络出错啦，已为您切换离线演示模式',
+        '网络开小差了~ 先用演示数据逛着，稍后恢复' ];
+  var jx530_msg = jx530_msgs[Math.floor(Math.random() * jx530_msgs.length)];
+
   var jx530_toast = document.createElement('div');
-  jx530_toast.className = 'jx530-offline-toast';
-  jx530_toast.textContent = jx530_offlineToastText();
+  jx530_toast.className = 'jx530-offline-toast' + (jx530_isGuest ? ' jx530-offline-toast-welcome' : '');
+  jx530_toast.innerHTML = '<span>' + jx530_msg + '</span>' +
+    // 未登录场景：toast 内嵌「马上登录」按钮（仿真闲鱼），点击跳登录页
+    (jx530_isGuest ? '<a class="jx530-offline-toast-btn" href="login.html?redirect=' +
+      location.pathname.split('/').pop() + '">马上登录</a>' : '');
   document.body.appendChild(jx530_toast);
   setTimeout(function () {
     jx530_toast.classList.add('jx530-offline-toast-hide');
     setTimeout(function () { jx530_toast.remove(); }, 500);
-  }, 3000);
+  }, 3500);
 }
 
 // 功能名称：jx530_apiPost —— 封装 POST 请求：JSON 请求体 + 解析统一响应 {code,message,data}

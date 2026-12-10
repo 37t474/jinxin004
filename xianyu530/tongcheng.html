@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <!--
   项目：高级网页设计I 三级项目 - 闲鱼二手交易网站 · 同城页
-  功能名称：tongcheng.html —— 同城页（同城分类、附近在卖列表）
-  功能简介：由 tongcheng.html 迁移整合而来，后续批次将接入同城商品接口
+  功能名称：tongcheng.html —— 同城页（批次9 对齐闲鱼同城参考截图改版）
+  功能简介：城市选择+搜索栏、五宫格大分类（二手车/租房/二手房/租赁/摩托车）、
+           找优惠/找服务/找搭子/找上门 2×2 图标卡片、推荐 Tab 行、同城好物双列瀑布卡片
   学号：24001010530  姓名：金鑫  班级：计算机24005
   建立时间：2026-12-07  使用模型：GLM-5.3-Flash
   样式说明：全站统一引用外部样式表 css/jinxin530.css（姓名全拼命名）
@@ -15,78 +16,120 @@
   <!-- 全站统一外部样式表（含 iconfont 字体图标样式） -->
   <link rel="stylesheet" href="css/jinxin530.css">
 </head>
-<body class="jx530_body-light">
+<body class="jx530_body-gray">
 
   <!-- 整个手机页面容器 -->
   <div class="jx530-page">
 
-    <!-- ============ 顶部标题栏 ============ -->
-    <header class="jx530-topbar jx530-topbar-city">
-      <h1><span class="iconfont icon-dingwei"></span>同城</h1>
-      <span class="jx530-city">沈阳</span>
+    <!-- ============ 顶栏：城市选择 + 搜索栏（对齐参考截图） ============ -->
+    <header class="jx530-tc-top">
+      <a class="jx530-tc-city" href="javascript:void(0)">大连 <span class="jx530-tc-caret">∨</span></a>
+      <div class="search-bar jx530-home-bar">
+        <img class="search-icon" src="images/saomiao.jpg" alt="扫一扫">
+        <input class="search-input" type="text" placeholder="千禧年手机">
+        <img class="camera-icon" src="images/paizhao.jpg" alt="拍照搜索">
+      </div>
+      <button class="search-btn" aria-label="搜索">
+        <img src="images/sousuo.jpg" alt="搜索">
+      </button>
     </header>
 
-    <!-- ============ 同城分类 ============ -->
-    <section class="jx530-cats">
-      <a class="jx530-cat" href="javascript:void(0)">
-        <span class="iconfont icon-xianyu-weixuanzhong"></span>鱼塘
-      </a>
-      <a class="jx530-cat" href="javascript:void(0)">
-        <span class="iconfont icon-xianyu-xiangqingguanzhu"></span>跑腿
-      </a>
-      <a class="jx530-cat" href="javascript:void(0)">
-        <span class="iconfont icon-xiaoxi"></span>委托
-      </a>
-      <a class="jx530-cat" href="javascript:void(0)">
-        <span class="iconfont icon-wode"></span>附近
-      </a>
-    </section>
+    <!-- ============ 五宫格大分类 ============ -->
+    <div class="jx530-tc-grid">
+      <div class="jx530-tc-grid-item">
+        <img src="images/ershouche.jpg" alt="二手车"><p>二手车</p>
+      </div>
+      <div class="jx530-tc-grid-item">
+        <img src="images/zufang.jpg" alt="租房"><p>租房</p>
+      </div>
+      <div class="jx530-tc-grid-item">
+        <img src="images/ershoufang.jpg" alt="二手房"><p>二手房</p>
+      </div>
+      <div class="jx530-tc-grid-item">
+        <img src="images/zuping.jpg" alt="租赁"><p>租赁</p>
+      </div>
+      <div class="jx530-tc-grid-item">
+        <img src="images/motuoche.jpg" alt="摩托车"><p>摩托车</p>
+      </div>
+    </div>
 
-    <!-- ============ 同城好物列表 ============ -->
-    <main class="jx530-goods">
-      <p class="jx530-goods-title">— 附近在卖 —</p>
-
-      <div class="jx530-goods-item">
-        <img src="images/shoumaishangpin1.jpg" alt="二手手机">
-        <div class="jx530-goods-info">
-          <h3>自用 iPhone 13，9成新无拆修</h3>
-          <p class="jx530-goods-dist"><span class="iconfont icon-dingwei"></span>距离 1.2km · 铁西区</p>
-          <p class="jx530-goods-price">¥2899</p>
+    <!-- ============ 找优惠 / 找服务 / 找搭子 / 找上门 2×2 卡片 ============ -->
+    <div class="jx530-tc-cards">
+      <div class="jx530-tc-card">
+        <p class="jx530-tc-card-title">找优惠</p>
+        <div class="jx530-tc-card-items">
+          <div class="jx530-tc-card-item"><img src="images/canyinmeishi.jpg" alt="餐饮美食"><p>餐饮美食</p></div>
+          <div class="jx530-tc-card-item"><img src="images/bendijianlou.jpg" alt="本地捡漏"><p>本地捡漏</p></div>
+          <div class="jx530-tc-card-item"><img src="images/yanchupiaowu.jpg" alt="演出票务"><p>演出票务</p></div>
         </div>
       </div>
-
-      <div class="jx530-goods-item">
-        <img src="images/shoumaishangpin2.jpg" alt="蓝牙耳机">
-        <div class="jx530-goods-info">
-          <h3>无线蓝牙耳机， box 破损不影响使用</h3>
-          <p class="jx530-goods-dist"><span class="iconfont icon-dingwei"></span>距离 2.5km · 和平区</p>
-          <p class="jx530-goods-price">¥129</p>
+      <div class="jx530-tc-card">
+        <p class="jx530-tc-card-title">找服务</p>
+        <div class="jx530-tc-card-items">
+          <div class="jx530-tc-card-item"><img src="images/paotuidaiban.jpg" alt="跑腿代办"><p>跑腿代办</p></div>
+          <div class="jx530-tc-card-item"><img src="images/0yuanlingyang.jpg" alt="0元领养"><p>0元领养</p></div>
+          <div class="jx530-tc-card-item"><img src="images/kuaididaifa.jpg" alt="快递代发"><p>快递代发</p></div>
         </div>
       </div>
-
-      <div class="jx530-goods-item">
-        <img src="images/shoumaishangpin3.jpg" alt="游戏机">
-        <div class="jx530-goods-info">
-          <h3>Switch 游戏机带两盘卡带，可同城面交</h3>
-          <p class="jx530-goods-dist"><span class="iconfont icon-dingwei"></span>距离 3.8km · 皇姑区</p>
-          <p class="jx530-goods-price">¥1150</p>
+      <div class="jx530-tc-card">
+        <p class="jx530-tc-card-title">找搭子</p>
+        <div class="jx530-tc-card-items">
+          <div class="jx530-tc-card-item"><img src="images/zuche.jpg" alt="租车"><p>租车</p></div>
+          <div class="jx530-tc-card-item"><img src="images/peizhenpeilian.jpg" alt="陪诊陪练"><p>陪诊陪练</p></div>
+          <div class="jx530-tc-card-item"><img src="images/1v1sijiao.jpg" alt="1v1私教"><p>1v1私教</p></div>
         </div>
       </div>
-
-      <div class="jx530-goods-item">
-        <img src="images/shoumaishangpin4.jpg" alt="笔记本">
-        <div class="jx530-goods-info">
-          <h3>联想小新笔记本，办公学习流畅</h3>
-          <p class="jx530-goods-dist"><span class="iconfont icon-dingwei"></span>距离 5.1km · 大东区</p>
-          <p class="jx530-goods-price">¥3399</p>
+      <div class="jx530-tc-card">
+        <p class="jx530-tc-card-title">找上门</p>
+        <div class="jx530-tc-card-items">
+          <div class="jx530-tc-card-item"><img src="images/shangmenfuwu.jpg" alt="上门服务"><p>上门服务</p></div>
+          <div class="jx530-tc-card-item"><img src="images/qingjieshouna.jpg" alt="保洁收纳"><p>保洁收纳</p></div>
+          <div class="jx530-tc-card-item"><img src="images/meijiazhuangfa.jpg" alt="美甲美发"><p>美甲美发</p></div>
         </div>
       </div>
+    </div>
 
-      <!-- 返回首页链接 -->
-      <nav class="jx530-home-link">
-        <a href="index.html">← 返回首页</a>
-      </nav>
-    </main>
+    <!-- 轮播指示点（静态装饰，对齐参考截图） -->
+    <div class="jx530-tc-dots">
+      <span class="jx530-tc-dot"></span>
+      <span class="jx530-tc-dot jx530-tc-dot-active"></span>
+    </div>
+
+    <!-- ============ 推荐筛选 Tab 行（右侧全城下拉） ============ -->
+    <div class="jx530-tc-tabs">
+      <a class="jx530-tc-tab-active">推荐</a>
+      <a>家具</a>
+      <a>家电</a>
+      <a>代步</a>
+      <a>严选车</a>
+      <a>租好物</a>
+      <span class="jx530-tc-citytab">全城 <span class="jx530-tc-caret">∨</span></span>
+    </div>
+
+    <!-- ============ 同城好物双列卡片（复用首页卡片结构） ============ -->
+    <div class="product-list jx530-tc-goods">
+      <div class="jx-product-card">
+        <div class="product-img-wrap">
+          <img src="images/tongcheng-xiaofu.jpg" alt="甘井子校服">
+          <span class="location-tag"><span class="iconfont icon-dingwei"></span>11.4km 甘井子区</span>
+        </div>
+        <div class="product-info">
+          <p class="product-title">纯棉甘井子校服女孩，肩宽40厘米，衣长56厘米</p>
+          <p class="product-price">¥1 <span class="want-count">2人想要</span></p>
+        </div>
+      </div>
+      <div class="jx-product-card">
+        <div class="product-img-wrap">
+          <img src="images/tongcheng-shouji.jpg" alt="iPhone6s plus">
+          <span class="location-tag"><span class="iconfont icon-dingwei"></span>7.2km 西岗区</span>
+        </div>
+        <div class="product-info">
+          <p class="product-title"><span class="jx530-tag-baoyou-inline">包邮</span>iPhone6s plus 128G</p>
+          <p class="product-desc">几乎全新 | Apple/苹果</p>
+          <p class="product-price">¥515 <span class="want-count">25人想要</span></p>
+        </div>
+      </div>
+    </div>
 
     <!-- ============ 底部导航栏（iconfont 字体图标版，固定+自适应五等分） ============ -->
     <nav class="jx530-tabbar">
@@ -98,10 +141,9 @@
         <span class="iconfont icon-dingwei"></span>
         <span class="jx530-tab-label">同城</span>
       </a>
-      <!-- 中间凸起的卖闲置按钮：黄色圆底 + 白色加号 -->
+      <!-- 中间凸起的卖闲置按钮（批次9：换成 maixianzhi.jpg 素材图，图内含文字） -->
       <a class="jx530-tab" href="publish.html">
-        <span class="jx530-tab-center"><span class="iconfont icon-xianyu-xiangqingguanzhu"></span></span>
-        <span class="jx530-tab-label">卖闲置</span>
+        <span class="jx530-tab-center"><img class="jx530-tab-center-img" src="images/maixianzhi.jpg" alt="卖闲置"></span>
       </a>
       <a class="jx530-tab" href="xiaoxi.html">
         <span class="iconfont icon-xiaoxi"></span>

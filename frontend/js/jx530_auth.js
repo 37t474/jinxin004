@@ -61,11 +61,23 @@ function jx530_imgUrl(jx530_p) {
   return '../' + jx530_p;
 }
 
+// 功能名称：JX530_API_BASE —— 接口基地址（批次17）：
+//           本机/同源部署（8530 后端）时留空，请求走相对路径 /api/...；
+//           GitHub Pages 等静态托管（*.github.io）上打开时自动指向本机后端
+//           http://localhost:8530，实现「线上前端 + 本地后端」跨域联调，
+//           本机后端未启动时请求失败仍自动回退演示模式，页面照常可用
+var JX530_API_BASE = (function () {
+  if (location.protocol === 'https:' && location.hostname.indexOf('.github.io') >= 0) {
+    return 'http://localhost:8530';
+  }
+  return '';
+})();
+
 // 功能名称：jx530_fetchApi —— 统一 fetch + JSON 解析：网络失败或响应不是接口 JSON 时返回 null（交给演示模式兜底）
 async function jx530_fetchApi(jx530_url, jx530_opts) {
   var jx530_resp, jx530_json;
   try {
-    jx530_resp = await fetch(jx530_url, jx530_opts);
+    jx530_resp = await fetch(JX530_API_BASE + jx530_url, jx530_opts);
     jx530_json = await jx530_resp.json();
   } catch (jx530_e) {
     return null;                       // 静态部署无后端 / 网络异常 → 演示模式

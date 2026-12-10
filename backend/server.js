@@ -41,6 +41,16 @@ function jx530_fail(jx530_res, jx530_msg, jx530_code = 1) {
 }
 
 // ---------- 中间件 ----------
+// 批次17：允许 GitHub Pages 线上前端（https://37t474.github.io）跨域调用本机后端联调
+jx530_app.use(function (jx530_req, jx530_res, jx530_next) {
+  jx530_res.header('Access-Control-Allow-Origin', 'https://37t474.github.io');
+  jx530_res.header('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
+  jx530_res.header('Access-Control-Allow-Headers', 'Content-Type,Authorization');
+  if (jx530_req.method === 'OPTIONS') {
+    return jx530_res.sendStatus(204);  // 预检请求直接放行
+  }
+  jx530_next();
+});
 jx530_app.use(jx530_express.json());                                        // 解析 JSON 请求体
 jx530_app.use('/530jx/', jx530_express.static(jx530_path.join(__dirname, '..', 'frontend'))); // 静态站点挂载：/530jx/ → xianyu530 目录（网址带 530jx）
 

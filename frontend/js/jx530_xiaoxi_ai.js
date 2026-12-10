@@ -13,7 +13,7 @@
 (function () {
   'use strict';
 
-  // 功能名称：jx530_API_BASE —— 后端地址（批次6 起同源：Express 静态站点与接口同在 8600）
+  // 功能名称：jx530_API_BASE —— 后端地址（批次6 起同源：Express 静态站点与接口同在 8530）
   var jx530_API_BASE = '';
   var jx530_STORE_KEY = 'jx530_xiaoxi_ai_store_v1';
   var jx530_MAX_HISTORY = 12;          // 单次请求携带的最大上下文条数（Token 预算控制）

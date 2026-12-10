@@ -24,12 +24,12 @@ cp .env.example .env
 # 3. 初始化数据库（自动建库 jx530_sanji + 建表 + 导入测试数据，可重复执行）
 npm run init-db
 
-# 4. 启动后端（端口固定 8600）
+# 4. 启动后端（端口固定 8530）
 npm start
 ```
-浏览器打开 **http://localhost:8600/530jx/** 即可（首页会自动跳转到 `html/index.html`）。
+浏览器打开 **http://localhost:8530/530jx/** 即可（首页会自动跳转到 `html/index.html`）。
 
-> 端口固定为 8600（`.env` 中 `PORT=8600`），所有电脑一致，页面接口均为同源 `/api/` 请求，无端口冲突问题。
+> 端口固定为 8530（`.env` 中 `PORT=8530`），所有电脑一致，页面接口均为同源 `/api/` 请求，无端口冲突问题。
 
 ### 测试账号
 | 角色 | 账号 | 密码 | 权限 |
@@ -37,8 +37,8 @@ npm start
 | 管理员 | admin | 123456 | 数据后台增删改查（ECharts 仪表盘 + 商品/用户/消息管理） |
 | 普通用户 | jinxin | 123456 | 前台使用：浏览/发布/搜索/消息/个人中心 |
 
-- 管理员登录入口：http://localhost:8600/530jx/html/admin-login.html（普通用户登录会被拒绝）
-- 普通用户登录入口：http://localhost:8600/530jx/html/login.html
+- 管理员登录入口：http://localhost:8530/530jx/html/admin-login.html（普通用户登录会被拒绝）
+- 普通用户登录入口：http://localhost:8530/530jx/html/login.html
 - 后台接口双重校验（登录 + 管理员角色），普通用户访问返回 403
 
 ### AI 助理（可选）
@@ -54,7 +54,7 @@ npm start
 │   ├── js/            页面脚本 + 本地 echarts.min.js + 登录态共享组件 jx530_auth.js
 │   ├── images/        图片素材（107 张，全本地无 CDN）
 │   └── fonts/         iconfont 字体图标
-├── backend/           Node/Express 后端（端口 8600）
+├── backend/           Node/Express 后端（端口 8530）
 │   ├── server.js      全部接口：商品/用户/消息 CRUD + 登录注册(JWT+bcrypt) + 管理员校验 + AI 转发
 │   ├── db/            数据库初始化脚本（npm run init-db 调用）
 │   └── models/        AI 模型中间层

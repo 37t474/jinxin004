@@ -1,6 +1,6 @@
 /**
  * 功能名称：server.js —— 闲鱼三级项目后端服务入口
- * 功能简介：Express 服务器（端口 8600）：静态站点挂载 /530jx/ 路径（网址带 530jx），
+ * 功能简介：Express 服务器（端口 8530）：静态站点挂载 /530jx/ 路径（网址带 530jx），
  *           统一响应格式 {code, message, data}；批次2 商品接口，批次4 登录注册（bcrypt+JWT），
  *           批次5 三实体 CRUD + /stats 仪表盘统计（全部 token 鉴权），
  *           后续批次追加 LLM 接口。
@@ -16,7 +16,7 @@ const jx530_jwt = require('jsonwebtoken');       // 批次4：登录 token 签�
 const jx530_ai = require('./models/jx530_ai_model'); // 批次6：大模型转发（密钥仅存后端）
 
 const jx530_app = jx530_express();
-const jx530_port = process.env.PORT || 8600;
+const jx530_port = process.env.PORT || 8530;
 const jx530_jwt_secret = process.env.JWT_SECRET || 'jx530_default_secret';
 
 // ---------- MySQL 连接池（全站复用） ----------
@@ -44,7 +44,7 @@ function jx530_fail(jx530_res, jx530_msg, jx530_code = 1) {
 jx530_app.use(jx530_express.json());                                        // 解析 JSON 请求体
 jx530_app.use('/530jx/', jx530_express.static(jx530_path.join(__dirname, '..', 'frontend'))); // 静态站点挂载：/530jx/ → xianyu530 目录（网址带 530jx）
 
-// 功能名称：jx530_static_530jx —— 静态站点主路由：访问 http://localhost:8600/530jx/ 重定向到首页
+// 功能名称：jx530_static_530jx —— 静态站点主路由：访问 http://localhost:8530/530jx/ 重定向到首页
 // （批次10结构调整后页面在 frontend/html/ 子目录，重定向保证页面相对路径 ../images、../css 正确解析）
 jx530_app.get('/530jx/', (jx530_req, jx530_res) => {
   jx530_res.redirect('/530jx/html/index.html');

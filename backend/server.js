@@ -41,16 +41,6 @@ function jx530_fail(jx530_res, jx530_msg, jx530_code = 1) {
 }
 
 // ---------- 中间件 ----------
-// 批次17：允许 GitHub Pages 线上前端（https://37t474.github.io）跨域调用本机后端联调
-jx530_app.use(function (jx530_req, jx530_res, jx530_next) {
-  jx530_res.header('Access-Control-Allow-Origin', 'https://37t474.github.io');
-  jx530_res.header('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
-  jx530_res.header('Access-Control-Allow-Headers', 'Content-Type,Authorization');
-  if (jx530_req.method === 'OPTIONS') {
-    return jx530_res.sendStatus(204);  // 预检请求直接放行
-  }
-  jx530_next();
-});
 jx530_app.use(jx530_express.json());                                        // 解析 JSON 请求体
 jx530_app.use('/530jx/', jx530_express.static(jx530_path.join(__dirname, '..', 'frontend'))); // 静态站点挂载：/530jx/ → xianyu530 目录（网址带 530jx）
 
@@ -537,6 +527,53 @@ async function jx530_deleteUser(jx530_req, jx530_res) {
 jx530_app.delete('/api/jx530_users/:id', jx530_auth, jx530_adminOnly, jx530_deleteUser);
 
 // ============================================================
+// 接口二十：POST /api/jx530_users —— 后台新增用户（token 鉴权，管理员专用）
+// 请求体：{ username, password, nickname?, phone?, role? }　批次18 补齐用户实体的「增」
+// ============================================================
+// 功能名称：jx530_addUser —— 后台新增用户接口：复用注册的校验规则，bcrypt 加密后入库
+async function jx530_addUser(jx530_req, jx530_res) {
+  try {
+    const jx530_username = String(jx530_req.body.username || '').trim();
+    const jx530_password = String(jx530_req.body.password || '');
+    const jx530_nickname = String(jx530_req.body.nickname || '').trim() || jx530_username;
+    const jx530_phone = String(jx530_req.body.phone || '').trim();
+    const jx530_role = jx530_req.body.role === 'admin' ? 'admin' : 'user';
+
+    // 与注册接口一致的正则校验
+    const jx530_userRe = /^[a-zA-Z0-9_]{4,20}$/;
+    const jx530_passRe = /^.{6,20}$/;
+    if (!jx530_userRe.test(jx530_username)) {
+      return jx530_fail(jx530_res, '用户名需为 4-20 位字母、数字或下划线');
+    }
+    if (!jx530_passRe.test(jx530_password)) {
+      return jx530_fail(jx530_res, '密码长度需为 6-20 位');
+    }
+    if (jx530_phone && !/^1[3-9]\d{9}$/.test(jx530_phone)) {
+      return jx530_fail(jx530_res, '手机号格式不正确（11 位，1 开头）');
+    }
+
+    // 用户名查重
+    const [jx530_dup] = await jx530_pool.query(
+      'SELECT id FROM jx530_users WHERE username = ?', [jx530_username]
+    );
+    if (jx530_dup.length > 0) {
+      return jx530_fail(jx530_res, '用户名已存在，请换一个');
+    }
+
+    const jx530_hash = await jx530_bcrypt.hash(jx530_password, 10);
+    const [jx530_ret] = await jx530_pool.query(
+      `INSERT INTO jx530_users (username, password, nickname, avatar, phone, role)
+       VALUES (?, ?, ?, 'images/wode.jpg', ?, ?)`,
+      [jx530_username, jx530_hash, jx530_nickname, jx530_phone || null, jx530_role]
+    );
+    jx530_ok(jx530_res, { id: jx530_ret.insertId, username: jx530_username, nickname: jx530_nickname, role: jx530_role }, '新增成功');
+  } catch (jx530_err) {
+    jx530_fail(jx530_res, `新增用户失败：${jx530_err.message}`);
+  }
+}
+jx530_app.post('/api/jx530_users', jx530_auth, jx530_adminOnly, jx530_addUser);
+
+// ============================================================
 // 接口十三：GET /api/jx530_messages —— 消息列表（token 鉴权，后台管理，搜索+分页）
 // ============================================================
 // 功能名称：jx530_getMessages —— 消息列表接口：keyword 搜内容，联双方昵称，分页返回
@@ -599,6 +636,31 @@ async function jx530_addMessage(jx530_req, jx530_res) {
   }
 }
 jx530_app.post('/api/jx530_messages', jx530_auth, jx530_adminOnly, jx530_addMessage);
+
+// ============================================================
+// 接口十九：PUT /api/jx530_messages/:id —— 修改消息（标记已读/未读，token 鉴权，后台管理）
+// 请求体：{ is_read: 0|1 }　批次18 补齐消息实体的「改」，后台可把消息标记为已读/未读
+// ============================================================
+// 功能名称：jx530_updateMessage —— 修改消息接口：校验 is_read 取值后更新状态字段
+async function jx530_updateMessage(jx530_req, jx530_res) {
+  try {
+    const jx530_isRead = parseInt(jx530_req.body.is_read);
+    if (jx530_isRead !== 0 && jx530_isRead !== 1) {
+      return jx530_fail(jx530_res, 'is_read 只能为 0（未读）或 1（已读）');
+    }
+    const [jx530_ret] = await jx530_pool.query(
+      'UPDATE jx530_messages SET is_read = ? WHERE id = ?',
+      [jx530_isRead, jx530_req.params.id]
+    );
+    if (jx530_ret.affectedRows === 0) {
+      return jx530_fail(jx530_res, `消息不存在（id=${jx530_req.params.id}）`, 404);
+    }
+    jx530_ok(jx530_res, { id: Number(jx530_req.params.id), is_read: jx530_isRead }, '修改成功');
+  } catch (jx530_err) {
+    jx530_fail(jx530_res, `修改失败：${jx530_err.message}`);
+  }
+}
+jx530_app.put('/api/jx530_messages/:id', jx530_auth, jx530_adminOnly, jx530_updateMessage);
 
 // ============================================================
 // 接口十五：DELETE /api/jx530_messages/:id —— 删除消息（token 鉴权，后台管理）

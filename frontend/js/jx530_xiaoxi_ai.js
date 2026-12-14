@@ -216,7 +216,9 @@
       .concat(jx530_state.history.filter(function (m) { return !m.demo; }).slice(-jx530_MAX_HISTORY))
       .concat([{ role: 'user', content: userText }]);
 
-    var payload = { jx_messages: messages, jx_platform: 'siliconflow' };
+    // 批次19 修复：不再写死 siliconflow，走默认主通道七牛；任一通道失败后端自动互备切换，
+    // 避免单通道偶发挂起时前端一直停在"打字中"动画不出文字
+    var payload = { jx_messages: messages, jx_platform: 'qiniu' };
     console.log('[鱼小智] 发送给后端的请求体：', payload);
 
     var controller = new AbortController();

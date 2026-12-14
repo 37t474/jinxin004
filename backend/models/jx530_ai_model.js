@@ -8,8 +8,7 @@
  * 建立时间：2026-12-07  使用模型：GLM-5.3-Flash
  */
 
-const jx530_default_platform = 'QINIU';       // 默认主平台
-const jx530_fallback_platform = 'SILICONFLOW'; // 回退平台
+const jx530_default_platform = 'QINIU';       // 默认主平台（另一平台自动互备，见 jx530_chat_completion）
 
 // 功能名称：jx530_call_platform —— 按平台前缀读取 .env 配置并调用对话接口（fetch 转发）
 // jx530_messages 为完整对话上下文数组：[{ role: 'system'|'user'|'assistant', content: '...' }, ...]
@@ -35,7 +34,7 @@ async function jx530_call_platform(jx530_platform, jx530_messages) {
       max_tokens: 1024,
       temperature: 0.7
     }),
-    signal: AbortSignal.timeout(60000)   // 60 秒超时：上游挂起时快速失败，前端好降级
+    signal: AbortSignal.timeout(25000)   // 25 秒超时：单通道最多等 25 秒，两通道互备最坏 50 秒，仍小于前端 60 秒降级线
   });
 
   const jx530_result = await jx530_response.json();
@@ -68,28 +67,32 @@ async function jx530_call_platform(jx530_platform, jx530_messages) {
 }
 
 // 功能名称：jx530_chat_completion —— 对外入口：jx530_platform 为 'qiniu' / 'siliconflow'，默认七牛
-// 401 直接提示 Key 无效；默认平台遇账号级问题（需实名认证）且回退平台已配 Key 时自动回退
+// 批次19 修复互备逻辑：无论前端指定哪个平台，首选失败（超时/HTTP错误/空回复）都自动切换
+// 另一条已配置 Key 的通道重试，两条都失败才把最后一个错误抛给前端降级
 async function jx530_chat_completion(jx530_messages, jx530_platform_param) {
-  const jx530_platform = String(jx530_platform_param || '').toUpperCase() || jx530_default_platform;
+  const jx530_first = String(jx530_platform_param || '').toUpperCase() || jx530_default_platform;
   const jx530_valid = ['QINIU', 'SILICONFLOW'];
 
-  if (jx530_valid.indexOf(jx530_platform) === -1) {
+  if (jx530_valid.indexOf(jx530_first) === -1) {
     throw new Error('不支持的平台，请选择七牛或硅基流动');
   }
 
-  try {
-    return await jx530_call_platform(jx530_platform, jx530_messages);
-  } catch (jx530_err) {
-    if (jx530_err.jx530_is_auth_error) {
-      throw new Error('Key 无效（401）：请检查 .env 中 ' + jx530_platform + '_API_KEY 是否正确');
+  // 候选顺序：首选平台在前，另一平台互备；只保留 .env 里配了 Key 的通道
+  const jx530_list = [jx530_first]
+    .concat(jx530_valid.filter(function (p) { return p !== jx530_first; }))
+    .filter(function (p) { return !!process.env[p + '_API_KEY']; });
+
+  let jx530_lastErr = null;
+  for (const jx530_p of jx530_list) {
+    try {
+      return await jx530_call_platform(jx530_p, jx530_messages);
+    } catch (jx530_err) {
+      jx530_lastErr = jx530_err;
+      console.error('大模型通道 [' + jx530_p + '] 调用失败：' + jx530_err.message +
+        (jx530_p !== jx530_list[jx530_list.length - 1] ? '，自动切换备用通道' : '（已是最后通道）'));
     }
-    if (jx530_err.jx530_need_verify && jx530_platform === jx530_default_platform &&
-        process.env[jx530_fallback_platform + '_API_KEY']) {
-      console.error('七牛不可用（账号问题），自动回退硅基流动');
-      return await jx530_call_platform(jx530_fallback_platform, jx530_messages);
-    }
-    throw jx530_err;
   }
+  throw jx530_lastErr || new Error('所有大模型通道均不可用，请检查 backend/.env 配置');
 }
 
 // 功能名称：jx530_llm_configured —— 健康检查用：是否已配置任一大模型平台密钥

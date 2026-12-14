@@ -10,6 +10,7 @@
 require('dotenv').config();
 const jx530_express = require('express');
 const jx530_path = require('path');
+const jx530_fs = require('fs');                  // 批次20：图片上传落盘
 const jx530_mysql = require('mysql2/promise');
 const jx530_bcrypt = require('bcryptjs');        // 批次4：密码加密（加分项）
 const jx530_jwt = require('jsonwebtoken');       // 批次4：登录 token 签发与校验
@@ -41,7 +42,7 @@ function jx530_fail(jx530_res, jx530_msg, jx530_code = 1) {
 }
 
 // ---------- 中间件 ----------
-jx530_app.use(jx530_express.json());                                        // 解析 JSON 请求体
+jx530_app.use(jx530_express.json({ limit: '8mb' }));  // 解析 JSON 请求体（批次20 放宽到 8MB：图片以 dataURL 随 JSON 上传）
 jx530_app.use('/530jx/', jx530_express.static(jx530_path.join(__dirname, '..', 'frontend'))); // 静态站点挂载：/530jx/ → xianyu530 目录（网址带 530jx）
 
 // 功能名称：jx530_static_530jx —— 静态站点主路由：访问 http://localhost:8530/530jx/ 重定向到首页
@@ -439,6 +440,35 @@ async function jx530_deleteGoods(jx530_req, jx530_res) {
   }
 }
 jx530_app.delete('/api/jx530_goods/:id', jx530_auth, jx530_adminOnly, jx530_deleteGoods);
+
+// ============================================================
+// 接口二十二：POST /api/jx530_upload —— 商品图片上传（批次20，管理员专用）
+// 前端把本地图片读成 dataURL 随 JSON 提交，后端解码存入 frontend/images/uploads/，
+// 返回存库标准路径 images/uploads/xxx.jpg（与内置图片路径格式一致，商品表 image 字段直接可用）
+// ============================================================
+// 功能名称：jx530_upload —— 图片上传接口：校验 dataURL → base64 解码 → 落盘 → 返回相对路径
+async function jx530_upload(jx530_req, jx530_res) {
+  try {
+    const jx530_dataUrl = String(jx530_req.body.jx_data || '');
+    const jx530_match = jx530_dataUrl.match(/^data:image\/(jpeg|jpg|png|webp|gif);base64,(.+)$/);
+    if (!jx530_match) {
+      return jx530_fail(jx530_res, '仅支持 jpg / png / webp / gif 格式图片');
+    }
+    const jx530_buf = Buffer.from(jx530_match[2], 'base64');
+    if (jx530_buf.length === 0 || jx530_buf.length > 5 * 1024 * 1024) {
+      return jx530_fail(jx530_res, '图片大小需在 5MB 以内');
+    }
+    const jx530_dir = jx530_path.join(__dirname, '..', 'frontend', 'images', 'uploads');
+    jx530_fs.mkdirSync(jx530_dir, { recursive: true });   // 目录不存在则自动创建
+    const jx530_name = `jx530_upload_${Date.now()}_${Math.random().toString(36).slice(2, 6)}.${jx530_match[1]}`;
+    jx530_fs.writeFileSync(jx530_path.join(jx530_dir, jx530_name), jx530_buf);
+    console.log(`[上传] 保存图片 ${jx530_name}（${(jx530_buf.length / 1024).toFixed(1)}KB）`);
+    jx530_ok(jx530_res, { image: 'images/uploads/' + jx530_name }, '上传成功');
+  } catch (jx530_err) {
+    jx530_fail(jx530_res, `上传失败：${jx530_err.message}`);
+  }
+}
+jx530_app.post('/api/jx530_upload', jx530_auth, jx530_adminOnly, jx530_upload);
 
 // ============================================================
 // 接口二十一：POST /api/jx530_goods/:id/want —— 商品想要人数 +1（批次19，需登录）

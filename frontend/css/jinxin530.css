@@ -3417,3 +3417,35 @@ body.jx530_body-light { background-color: #f5f5f5; }
   text-align: center;
   padding: 12px 0;
 }
+
+/* ============================================================
+   批次20：后台管理商品弹层「本地上传」选图 + 上传状态 + 预览
+   ============================================================ */
+
+/* ---- 上传状态文案：默认灰 / 成功绿 / 失败红 ---- */
+.jx530-upload-status {
+  font-size: 13px;
+  color: #999;
+  margin: -6px 0 8px;
+  word-break: break-all;
+  min-height: 16px;
+}
+
+.jx530-upload-status.jx530-upload-ok {
+  color: #2e9e5b;
+}
+
+.jx530-upload-status.jx530-upload-err {
+  color: #e03636;
+}
+
+/* ---- 图片预览缩略图：与后台列表缩略图风格一致（70px 标签 + 10px 间距对齐） ---- */
+.jx530-upload-prev {
+  width: 96px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #eee;
+  margin: 0 0 8px 80px;
+  display: block;
+}

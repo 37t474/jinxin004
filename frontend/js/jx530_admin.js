@@ -41,6 +41,7 @@ var JX530_CATEGORIES = ['数码', '手机', '玩车', '户外', '穿搭', '母�
 function jx530_openModal(jx530_title, jx530_bodyHtml, jx530_onOk) {
   document.getElementById('jx530_modal_title').textContent = jx530_title;
   document.getElementById('jx530_modal_body').innerHTML = jx530_bodyHtml;
+  jx530_bindImageUpload();   // 批次20：商品弹层含「本地上传」控件时自动绑定选图/预览/上传逻辑
   document.getElementById('jx530_admin_mask').style.display = 'flex';
   document.getElementById('jx530_modal_ok').onclick = async function () {
     try {
@@ -178,6 +179,8 @@ async function jx530_loadGoods() {
 }
 
 // 功能名称：jx530_goodsFormHtml —— 商品编辑/新增弹层表单 HTML（带默认值）
+// 批次20：图片除下拉选内置图外，支持「本地上传」选本地图片（上传后存库路径 images/uploads/xxx.jpg）；
+//         编辑时若商品用的是上传图（不在内置清单里），回填到隐藏自定义路径框并显示预览
 function jx530_goodsFormHtml(jx530_g) {
   const jx530_imgOpts = JX530_IMG_OPTIONS.map(function (p) {
     return `<option value="${p}" ${jx530_g && jx530_g.image === p ? 'selected' : ''}>${p}</option>`;
@@ -185,14 +188,72 @@ function jx530_goodsFormHtml(jx530_g) {
   const jx530_catOpts = JX530_CATEGORIES.map(function (c) {
     return `<option value="${c}" ${jx530_g && jx530_g.category === c ? 'selected' : ''}>${c}</option>`;
   }).join('');
+  const jx530_customImg = jx530_g && JX530_IMG_OPTIONS.indexOf(jx530_g.image) === -1 ? jx530_g.image : '';
   return `
     <label class="jx530-modal-field"><span>标题 *</span><input id="jx530_f_title" maxlength="50" value="${jx530_escapeHtml(jx530_g ? jx530_g.title : '')}"></label>
     <label class="jx530-modal-field"><span>分类 *</span><select id="jx530_f_category">${jx530_catOpts}</select></label>
     <label class="jx530-modal-field"><span>价格 *</span><input id="jx530_f_price" type="number" min="0" step="0.01" value="${jx530_g ? jx530_g.price : ''}"></label>
     <label class="jx530-modal-field"><span>原价</span><input id="jx530_f_origin" type="number" min="0" step="0.01" value="${jx530_g && jx530_g.original_price != null ? jx530_g.original_price : ''}"></label>
     <label class="jx530-modal-field"><span>图片</span><select id="jx530_f_image">${jx530_imgOpts}</select></label>
+    <label class="jx530-modal-field"><span>本地上传</span><input type="file" id="jx530_f_imagefile" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+    <div class="jx530-upload-status" id="jx530_upload_status"></div>
+    <img id="jx530_f_imgprev" class="jx530-upload-prev" alt="图片预览" style="display:none">
+    <input type="hidden" id="jx530_f_image_custom" value="${jx530_escapeHtml(jx530_customImg)}">
     <label class="jx530-modal-field"><span>发货地</span><input id="jx530_f_location" value="${jx530_escapeHtml(jx530_g ? (jx530_g.location || '校内') : '校内')}"></label>
     <label class="jx530-modal-field"><span>描述</span><textarea id="jx530_f_desc" rows="3">${jx530_escapeHtml(jx530_g ? (jx530_g.description || '') : '')}</textarea></label>`;
+}
+
+// 功能名称：jx530_bindImageUpload —— 绑定弹层「本地上传」：选图即本地预览并上传到后端 images/uploads/（批次20）
+function jx530_bindImageUpload() {
+  const jx530_file = document.getElementById('jx530_f_imagefile');
+  const jx530_custom = document.getElementById('jx530_f_image_custom');
+  const jx530_status = document.getElementById('jx530_upload_status');
+  const jx530_prev = document.getElementById('jx530_f_imgprev');
+  const jx530_sel = document.getElementById('jx530_f_image');
+  if (!jx530_file || !jx530_custom) { return; }
+
+  // 改选内置图片时清掉自定义路径，以下拉选择为准
+  jx530_sel.addEventListener('change', function () { jx530_custom.value = ''; });
+
+  jx530_file.addEventListener('change', function () {
+    const jx530_f = jx530_file.files && jx530_file.files[0];
+    if (!jx530_f) { return; }
+    if (jx530_f.size > 5 * 1024 * 1024) {
+      jx530_status.textContent = '图片不能超过 5MB，请重新选择';
+      jx530_status.className = 'jx530-upload-status jx530-upload-err';
+      return;
+    }
+    const jx530_reader = new FileReader();
+    jx530_reader.onload = async function () {
+      jx530_prev.src = jx530_reader.result;              // 选图即本地预览
+      jx530_prev.style.display = '';
+      jx530_status.textContent = '上传中…';
+      jx530_status.className = 'jx530-upload-status';
+      try {
+        const jx530_data = await jx530_apiRequest('POST', '/api/jx530_upload', {
+          jx_data: jx530_reader.result,
+          jx_name: jx530_f.name
+        });
+        jx530_custom.value = jx530_data.image;           // 上传成功：记住存库路径，提交时优先使用
+        jx530_prev.src = jx530_imgUrl(jx530_data.image); // 预览切到服务器落盘后的图
+        jx530_status.textContent = '上传成功：' + jx530_data.image;
+        jx530_status.className = 'jx530-upload-status jx530-upload-ok';
+        console.log('[后台管理] 图片上传成功，存库路径：', jx530_data.image);
+      } catch (jx530_err) {
+        jx530_status.textContent = '上传失败：' + jx530_err.message;
+        jx530_status.className = 'jx530-upload-status jx530-upload-err';
+      }
+    };
+    jx530_reader.readAsDataURL(jx530_f);
+  });
+
+  // 编辑时商品原本就用的是上传图：直接回显预览
+  if (jx530_custom.value) {
+    jx530_prev.src = jx530_imgUrl(jx530_custom.value);
+    jx530_prev.style.display = '';
+    jx530_status.textContent = '当前图片：' + jx530_custom.value;
+    jx530_status.className = 'jx530-upload-status';
+  }
 }
 
 // 功能名称：jx530_collectGoodsForm —— 从弹层收集商品表单并做基础校验，不合法抛错
@@ -202,7 +263,7 @@ function jx530_collectGoodsForm() {
     category: jx530_modalVal('jx530_f_category'),
     price: parseFloat(jx530_modalVal('jx530_f_price')),
     original_price: parseFloat(jx530_modalVal('jx530_f_origin')) || null,
-    image: jx530_modalVal('jx530_f_image'),
+    image: jx530_modalVal('jx530_f_image_custom') || jx530_modalVal('jx530_f_image'),
     location: jx530_modalVal('jx530_f_location'),
     description: jx530_modalVal('jx530_f_desc')
   };

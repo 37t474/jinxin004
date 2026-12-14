@@ -167,7 +167,9 @@ async function jx530_loadGoods() {
           <td>${g.want_count}</td>
           <td>
             <button class="jx530-admin-op" data-jx530-gedit="${g.id}">编辑</button>
-            ${g.status === 1 ? `<button class="jx530-admin-op jx530-admin-op-danger" data-jx530-gdel="${g.id}">下架</button>` : ''}
+            ${g.status === 1
+              ? `<button class="jx530-admin-op jx530-admin-op-danger" data-jx530-gdel="${g.id}">违规下架</button>`
+              : `<button class="jx530-admin-op" data-jx530-grestore="${g.id}">恢复上架</button>`}
           </td>
         </tr>`;
       }).join('');
@@ -437,11 +439,27 @@ async function jx530_initAdminPage() {
       } catch (jx530_err) { alert(jx530_err.message); }
       return;
     }
-    // 下架
+    // 违规下架（批次20）：弹层填写违规原因（可留空），带原因时后端自动站内通知卖家
     const jx530_gdel = jx530_ev.target.closest('[data-jx530-gdel]');
-    if (jx530_gdel && confirm('确定下架该商品吗？')) {
+    if (jx530_gdel) {
+      jx530_openModal('违规下架商品 #' + jx530_gdel.dataset.jx530Gdel, `
+        <p class="jx530-admin-warn">下架后前台不再展示该商品（软删除），后续可随时「恢复上架」。</p>
+        <label class="jx530-modal-field"><span>违规原因</span><textarea id="jx530_f_reason" rows="3" placeholder="如：涉嫌售假 / 违禁品 / 描述不符。留空则不通知卖家"></textarea></label>
+      `, async function () {
+        const jx530_reason = jx530_modalVal('jx530_f_reason');
+        const jx530_data = await jx530_apiRequest('DELETE', '/api/jx530_goods/' + jx530_gdel.dataset.jx530Gdel,
+          { reason: jx530_reason });
+        alert(jx530_data.notified ? '已下架，违规原因已站内通知卖家' : '已下架');
+        jx530_loadGoods();
+      });
+      return;
+    }
+    // 恢复上架（批次20）：误下架/申诉通过后重新置回在售
+    const jx530_grestore = jx530_ev.target.closest('[data-jx530-grestore]');
+    if (jx530_grestore && confirm('确定恢复该商品上架吗？')) {
       try {
-        await jx530_apiRequest('DELETE', '/api/jx530_goods/' + jx530_gdel.dataset.jx530Gdel);
+        await jx530_apiRequest('PUT', '/api/jx530_goods/' + jx530_grestore.dataset.jx530Grestore + '/restore');
+        alert('已恢复上架');
         jx530_loadGoods();
       } catch (jx530_err) { alert(jx530_err.message); }
     }

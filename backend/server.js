@@ -424,22 +424,65 @@ jx530_app.put('/api/jx530_goods/:id', jx530_auth, jx530_adminOnly, jx530_updateG
 
 // ============================================================
 // 接口九：DELETE /api/jx530_goods/:id —— 下架商品（token 鉴权，后台管理，软删除）
+// 批次20 违规管理增强：请求体可带 { reason: '违规原因' }，带原因时以系统名义
+// 给卖家发一条站内通知消息（违规下架闭环：下架 + 告知卖家原因）
 // ============================================================
-// 功能名称：jx530_deleteGoods —— 下架商品接口：置 status=0（软删除，保留数据）
+// 功能名称：jx530_deleteGoods —— 下架商品接口：置 status=0（软删除，保留数据）；
+//          管理员填写违规原因时同步站内通知卖家
 async function jx530_deleteGoods(jx530_req, jx530_res) {
   try {
+    const jx530_id = jx530_req.params.id;
+    const [jx530_rows] = await jx530_pool.query(
+      'SELECT id, seller_id, title FROM jx530_goods WHERE id = ?', [jx530_id]
+    );
+    if (jx530_rows.length === 0) {
+      return jx530_fail(jx530_res, `商品不存在（id=${jx530_id}）`, 404);
+    }
     const [jx530_ret] = await jx530_pool.query(
-      'UPDATE jx530_goods SET status = 0 WHERE id = ?', [jx530_req.params.id]
+      'UPDATE jx530_goods SET status = 0 WHERE id = ?', [jx530_id]
     );
     if (jx530_ret.affectedRows === 0) {
-      return jx530_fail(jx530_res, `商品不存在（id=${jx530_req.params.id}）`, 404);
+      return jx530_fail(jx530_res, `下架失败（id=${jx530_id}）`, 404);
     }
-    jx530_ok(jx530_res, { id: Number(jx530_req.params.id) }, '已下架');
+    // 违规原因通知：填写了原因才发（普通下架不打扰卖家）
+    const jx530_reason = String(jx530_req.body.reason || '').trim();
+    let jx530_notified = false;
+    if (jx530_reason) {
+      await jx530_pool.query(
+        `INSERT INTO jx530_messages (from_user_id, to_user_id, goods_id, content)
+         VALUES (1, ?, ?, ?)`,      // 发送方固定为 1 号管理员账号（与系统消息一致）
+        [jx530_rows[0].seller_id, jx530_rows[0].id,
+         `您的商品「${jx530_rows[0].title}」因违规被管理员下架，原因：${jx530_reason}。如有疑问请联系平台客服申诉。`]
+      );
+      jx530_notified = true;
+    }
+    jx530_ok(jx530_res, { id: Number(jx530_id), notified: jx530_notified },
+      jx530_notified ? '已下架并通知卖家' : '已下架');
   } catch (jx530_err) {
     jx530_fail(jx530_res, `下架失败：${jx530_err.message}`);
   }
 }
 jx530_app.delete('/api/jx530_goods/:id', jx530_auth, jx530_adminOnly, jx530_deleteGoods);
+
+// ============================================================
+// 接口二十三：PUT /api/jx530_goods/:id/restore —— 恢复上架（批次20，管理员专用）
+// 误下架或卖家申诉通过后，管理员可把下架商品重新置回在售（status 0 → 1）
+// ============================================================
+// 功能名称：jx530_restoreGoods —— 恢复上架接口：status 置回 1
+async function jx530_restoreGoods(jx530_req, jx530_res) {
+  try {
+    const [jx530_ret] = await jx530_pool.query(
+      'UPDATE jx530_goods SET status = 1 WHERE id = ?', [jx530_req.params.id]
+    );
+    if (jx530_ret.affectedRows === 0) {
+      return jx530_fail(jx530_res, `商品不存在（id=${jx530_req.params.id}）`, 404);
+    }
+    jx530_ok(jx530_res, { id: Number(jx530_req.params.id) }, '已恢复上架');
+  } catch (jx530_err) {
+    jx530_fail(jx530_res, `恢复上架失败：${jx530_err.message}`);
+  }
+}
+jx530_app.put('/api/jx530_goods/:id/restore', jx530_auth, jx530_adminOnly, jx530_restoreGoods);
 
 // ============================================================
 // 接口二十二：POST /api/jx530_upload —— 商品图片上传（批次20，管理员专用）

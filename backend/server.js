@@ -441,6 +441,31 @@ async function jx530_deleteGoods(jx530_req, jx530_res) {
 jx530_app.delete('/api/jx530_goods/:id', jx530_auth, jx530_adminOnly, jx530_deleteGoods);
 
 // ============================================================
+// 接口二十一：POST /api/jx530_goods/:id/want —— 商品想要人数 +1（批次19，需登录）
+// 详情页「我想要」配套接口：仅登录即可（不需管理员），商品必须是在售（status=1）
+// 响应 data：{ id, want_count: 累计后的新值 }
+// ============================================================
+// 功能名称：jx530_addWant —— 想要接口：登录用户对在售商品想要人数 +1，返回累计新值
+async function jx530_addWant(jx530_req, jx530_res) {
+  try {
+    const [jx530_ret] = await jx530_pool.query(
+      'UPDATE jx530_goods SET want_count = want_count + 1 WHERE id = ? AND status = 1',
+      [jx530_req.params.id]
+    );
+    if (jx530_ret.affectedRows === 0) {
+      return jx530_fail(jx530_res, `商品不存在（id=${jx530_req.params.id}）`, 404);
+    }
+    const [[jx530_row]] = await jx530_pool.query(
+      'SELECT want_count FROM jx530_goods WHERE id = ?', [jx530_req.params.id]
+    );
+    jx530_ok(jx530_res, { id: Number(jx530_req.params.id), want_count: jx530_row.want_count }, '已标记想要');
+  } catch (jx530_err) {
+    jx530_fail(jx530_res, `想要操作失败：${jx530_err.message}`);
+  }
+}
+jx530_app.post('/api/jx530_goods/:id/want', jx530_auth, jx530_addWant);
+
+// ============================================================
 // 接口十：GET /api/jx530_users —— 用户列表（token 鉴权，后台管理，搜索+分页）
 // ============================================================
 // 功能名称：jx530_getUsers —— 用户列表接口：keyword 模糊搜用户名/昵称，分页返回，不返回密码

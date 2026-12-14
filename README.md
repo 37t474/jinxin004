@@ -7,7 +7,7 @@
 把移动端风格的闲鱼页面整合为一个完整的前后端分离网站：
 - **前台**（`frontend/html/`，12 页）：首页、商品列表、商品详情、搜索、登录、注册、个人中心、卖闲置发布、消息、AI 助理、同城、设置
 - **后台**（`admin.html` + `admin-login.html`）：商品/用户/消息三实体增删改查（搜索+分页）+ ECharts 仪表盘
-- **后端**（`backend/`）：Node.js + Express，20 个 RESTful 接口，统一 `{code,message,data}` 响应
+- **后端**（`backend/`）：Node.js + Express，21 个 RESTful 接口，统一 `{code,message,data}` 响应
 - **数据库**（MySQL `jx530_sanji`）：jx530_users / jx530_goods / jx530_messages 三表，utf8mb4
 
 ## 技术架构
@@ -28,7 +28,7 @@
 │   ├── images/               # 图片素材（本地）
 │   └── fonts/                # iconfont 字体 + SVG Symbol（本地）
 ├── backend/                  # Node/Express 后端
-│   ├── server.js             # 20 个接口（含鉴权中间件）
+│   ├── server.js             # 21 个接口（含鉴权中间件）
 │   ├── .env                  # 本地配置（数据库密码/密钥，不入库，提供 .env.example）
 │   └── .env.example          # 配置模板
 ├── data/                     # 文档与数据
@@ -74,3 +74,4 @@
 7. 文档三件套（提示词记录/接口文档/数据库文档）+ 演示视频 + 项目报告
 8. 网络容错（离线横幅/轻提示/演示数据兜底）+ 未登录访问控制 + AI 页导航样式修复
 9. 后台补齐消息「改」（PUT 标记已读）与用户「增」（POST 后台新增用户）
+10. 批次19：发布页 AI 润色 + 商品收藏/想要互动

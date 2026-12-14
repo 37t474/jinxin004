@@ -68,6 +68,36 @@ async function jx530_handlePubSubmit(jx530_ev) {
   }
 }
 
+// 功能名称：jx530_aiPolish —— AI 润色（批次19）：把标题+原始描述交给大模型生成闲鱼风格文案回填描述框
+// 描述为空提示先填写；请求期间按钮置「润色中…」防重复点击，失败恢复按钮并 alert 错误信息
+async function jx530_aiPolish() {
+  const jx530_descEl = document.getElementById('jx530_pub_desc');
+  const jx530_desc = jx530_descEl.value.trim();
+  if (!jx530_desc) {
+    alert('请先填写商品描述');
+    return;
+  }
+  const jx530_btn = document.getElementById('jx530_aiPolish');
+  jx530_btn.disabled = true;
+  jx530_btn.textContent = '润色中…';
+  try {
+    // 用 auth.js 统一封装 POST /api/jx530_ai_chat，system 提示词约束输出闲鱼风格出售文案
+    const jx530_data = await jx530_apiPost('/api/jx530_ai_chat', {
+      jx_messages: [
+        { role: 'system', content: '你是闲鱼二手交易文案助手，把用户给的商品信息润色成 60 字以内、口语化、可信、可带 1-2 个 emoji 的闲鱼风格出售文案，直接输出文案本身，不要任何解释' },
+        { role: 'user', content: '标题：' + document.getElementById('jx530_pub_title').value.trim() + '；描述：' + jx530_desc }
+      ]
+    });
+    if (jx530_data.jx_reply) {
+      jx530_descEl.value = jx530_data.jx_reply;
+    }
+  } catch (jx530_err) {
+    alert(jx530_err.message || 'AI 润色失败，请稍后再试');
+  }
+  jx530_btn.disabled = false;
+  jx530_btn.textContent = '✨ AI 润色';
+}
+
 // 功能名称：jx530_handleCloseBtn —— 底部关闭按钮（×）：退出键功能——有浏览历史则返回上一页，否则回首页
 function jx530_handleCloseBtn() {
   if (window.history.length > 1 && document.referrer !== '') {
@@ -77,10 +107,12 @@ function jx530_handleCloseBtn() {
   }
 }
 
-// 功能名称：jx530_initPubPage —— 页面初始化：绑定提交与关闭按钮事件；未登录改提示文案
+// 功能名称：jx530_initPubPage —— 页面初始化：绑定提交/关闭/AI 润色按钮事件；未登录改提示文案
 function jx530_initPubPage() {
   document.getElementById('jx530_pubForm').addEventListener('submit', jx530_handlePubSubmit);
   document.getElementById('jx530_pub_close').addEventListener('click', jx530_handleCloseBtn);
+  // 批次19：绑定 AI 润色按钮（type=button，不触发表单提交）
+  document.getElementById('jx530_aiPolish').addEventListener('click', jx530_aiPolish);
   if (!jx530_isLogin()) {
     document.getElementById('jx530_pub_tip').textContent = '当前未登录，点「发布」会先跳转登录页';
   }

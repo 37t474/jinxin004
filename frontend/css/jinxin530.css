@@ -3306,3 +3306,114 @@ body.jx530_body-light { background-color: #f5f5f5; }
 .jx530-prompt-cancel:active {
   background: #e8e8e8;
 }
+
+/* ============================================================
+   批次19：发布页 AI 润色按钮 + 详情页想要/收藏按钮 + 个人中心我的收藏
+   ============================================================ */
+
+/* ---- 发布页 AI 润色按钮（publish.html，描述输入框下方）：闲鱼黄描边小圆角 ---- */
+.jx530-ai-polish {
+  width: 100%;
+  height: 38px;
+  margin: 4px 0 10px;
+  border: 1px solid #ffd21e;
+  border-radius: 8px;
+  background: #fffaeb;
+  color: #9a6b00;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+
+.jx530-ai-polish:hover {
+  background: #ffd21e;
+  color: #333;
+}
+
+.jx530-ai-polish:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---- 详情页收藏按钮（detail.html）：描边样式与「我想要」并排 ---- */
+.jx530-btn-fav {
+  flex: 1;
+  border: 1px solid #ffd21e;
+  background: #fff;
+  color: #666;
+  font-size: 14px;
+  font-weight: bold;
+  padding: 11px 0;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+
+/* 已收藏高亮：黄底与「已想要」一致 */
+.jx530-btn-fav.jx530-faved {
+  background: #ffd21e;
+  border-color: #ffd21e;
+  color: #333;
+}
+
+/* 详情页「我想要」置灰：已点过想要 / 请求中禁用 */
+.jx530-btn-want:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---- 个人中心「我的收藏」横向小卡片（profile.html） ---- */
+.jx530-fav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.jx530-fav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  background: #f8f8f8;
+  border-radius: 10px;
+  text-decoration: none;
+}
+
+.jx530-fav-item img {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.jx530-fav-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.jx530-fav-title {
+  font-size: 14px;
+  color: #333;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.jx530-fav-price {
+  font-size: 15px;
+  color: #ff4400;
+  font-weight: bold;
+  margin-top: 4px;
+}
+
+.jx530-fav-empty {
+  font-size: 13px;
+  color: #999;
+  text-align: center;
+  padding: 12px 0;
+}

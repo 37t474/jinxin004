@@ -3459,3 +3459,28 @@ body.jx530_body-light { background-color: #f5f5f5; }
   padding: 8px 10px;
   margin: 0 0 6px;
 }
+
+/* ---- 首页快捷入口条（批次20）：直达商品列表 / AI 助手 / 设置（此前首页无入口） ---- */
+.jx530-quick-nav {
+  display: flex;
+  gap: 8px;
+  padding: 8px 12px 0;
+}
+
+.jx530-quick-item {
+  flex: 1;
+  text-align: center;
+  padding: 8px 0;
+  border: 1px solid #ffd21e;
+  border-radius: 999px;
+  background: #fffaeb;
+  color: #9a6b00;
+  font-size: 13px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.jx530-quick-item:active {
+  background: #ffd21e;
+  color: #333;
+}
